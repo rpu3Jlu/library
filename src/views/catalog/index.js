@@ -15,17 +15,18 @@ import {
 import { onLangChange } from '../../i18n/index.js';
 import { enhanceHScroll } from '../../ui/h-scroll.js';
 import { createSearchBox } from '../../ui/search-box.js';
+import { scrollLock } from '../../ui/scroll-lock.js';
 import { el, catalog } from './state.js';
 import { syncControls, renderChrome } from './controls.js';
 import { runSearch, renderGrid } from './grid.js';
 import { renderShelves, loadShelf } from './shelves.js';
 
 const ELEMENT_IDS = [
-  'catTitle', 'catDesc', 'catCrumb', 'genreStrip', 'stripScroller', 'subsRow', 'subsStrip', 'subsScroller',
-  'filters', 'filtersToggle', 'filtersCount', 'fLang', 'fField', 'fFrom', 'fTo', 'fSort', 'fFull', 'fReset',
-  'fSrc', 'fType', 'catBody',
+  'catTitle', 'catDesc', 'catCrumb', 'subsRow', 'subsStrip', 'subsScroller', 'filters', 'filtersToggle',
+  'filtersCount', 'filtersClose', 'filtersDone', 'filtersBackdrop', 'moreFilters', 'fGenre', 'fLang',
+  'fField', 'fFrom', 'fTo', 'fSort', 'fFull', 'fReset', 'fSrc', 'fType', 'catBody',
 ]; // prettier-ignore
-const MOBILE_QUERY = '(max-width: 899px)';
+const MOBILE_QUERY = '(max-width: 999px)'; // совпадает с границей колонки фильтров в catalog.css
 const YEARS_DEBOUNCE_MS = 700; // год вводится по цифре: не ищем «2», «20», «202» по пути к «2024»
 
 const isShelvesMode = () => !catalog.state.genre && !activeQuery(catalog.state);
@@ -100,20 +101,52 @@ function bindYears() {
   });
 }
 
+/** На телефоне фильтры — панель поверх страницы: прокрутка под ней блокируется, Esc и фон закрывают. */
+function setSheet(open) {
+  el.filters.classList.toggle('open', open);
+  el.filtersBackdrop.hidden = !open;
+  el.filtersToggle.setAttribute('aria-expanded', String(open));
+  if (open) {
+    scrollLock.lock('filters');
+    el.filtersClose.focus();
+  } else {
+    scrollLock.unlock('filters');
+  }
+}
+
+function closeSheet() {
+  if (!el.filters.classList.contains('open')) return;
+  setSheet(false);
+  el.filtersToggle.focus();
+}
+
+/** Раздел — часть пути (#/genre/<id>), поэтому его смена — обычный переход с записью в историю. */
+function onGenrePick(value) {
+  location.hash = buildHash({ ...catalog.state, genre: value, sub: '' });
+}
+
 function bindFilters() {
-  const bindSelect = (node, key, read = () => node.value) =>
-    node.addEventListener('change', () => updateCatalog({ [key]: read() }));
-  bindSelect(el.fLang, 'lang');
-  bindSelect(el.fField, 'field');
-  bindSelect(el.fSort, 'sort');
-  bindSelect(el.fSrc, 'src');
-  bindSelect(el.fType, 'type');
-  bindSelect(el.fFull, 'full', () => el.fFull.checked);
+  const radios = { src: 'src', type: 'type', lang: 'lang' };
+  el.filters.addEventListener('change', (e) => {
+    const input = e.target;
+    if (input.name === 'genre') onGenrePick(input.value);
+    else if (radios[input.name]) updateCatalog({ [radios[input.name]]: input.value });
+  });
+  el.fField.addEventListener('change', () => updateCatalog({ field: el.fField.value }));
+  el.fSort.addEventListener('change', () => updateCatalog({ sort: el.fSort.value }));
+  el.fFull.addEventListener('change', () => updateCatalog({ full: el.fFull.checked }));
   el.fReset.addEventListener('click', resetFilters);
   bindYears();
-  el.filtersToggle.addEventListener('click', () => {
-    const open = el.filters.classList.toggle('open');
-    el.filtersToggle.setAttribute('aria-expanded', String(open));
+  el.filtersToggle.addEventListener('click', () => setSheet(true));
+  [el.filtersClose, el.filtersDone, el.filtersBackdrop].forEach((node) =>
+    node.addEventListener('click', closeSheet),
+  );
+  el.filters.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSheet();
+  });
+  // Панель открыта, а окно растянули до компьютерной ширины — снимаем блокировку прокрутки.
+  window.matchMedia(MOBILE_QUERY).addEventListener('change', (e) => {
+    if (!e.matches) setSheet(false);
   });
   el.subsStrip.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-sub]');
@@ -137,7 +170,6 @@ export function initCatalog() {
   });
   bindFilters();
   el.catBody.addEventListener('click', onBodyClick);
-  enhanceHScroll(el.stripScroller);
   enhanceHScroll(el.subsScroller);
   onLangChange(() => {
     if (!catalog.visible) return;
@@ -164,6 +196,7 @@ export function showCatalog(next) {
 
 export function hideCatalog() {
   catalog.visible = false;
+  if (el.filters) setSheet(false);
   if (catalog.controller) catalog.controller.abort();
   if (catalog.shelvesController) catalog.shelvesController.abort();
   if (catalog.box) catalog.box.hide();

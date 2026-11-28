@@ -32,59 +32,6 @@
   text-underline-offset: 3px;
 }
 
-.cat-panel {
-  display: grid;
-  gap: var(--s-4);
-  padding: var(--s-5) 0;
-  border-bottom: 1px solid var(--rule);
-}
-.panel-row {
-  display: grid;
-  gap: var(--s-2);
-  min-width: 0;
-}
-.panel-label {
-  color: var(--muted);
-  font-size: var(--t-sm);
-  font-weight: 700;
-}
-.strip-track,
-.chip-track {
-  gap: var(--s-2);
-  padding-bottom: var(--s-2);
-}
-.gpill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: 40px;
-  padding: 0 var(--s-4);
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink-2);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.gpill:hover {
-  border-color: var(--ink-2);
-  color: var(--ink);
-}
-.gpill[aria-current='page'] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-.gpill-ico {
-  display: none;
-}
-.gpill-n {
-  font-size: var(--t-xs);
-  opacity: 0.75;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Фильтры: на телефоне свёрнуты под кнопку, на компьютере всегда открыты. */
 .filters-toggle {
   display: inline-flex;
   align-items: center;
@@ -105,15 +52,6 @@
   font-size: var(--t-xs);
   text-align: center;
 }
-.filters {
-  display: none;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: var(--s-4);
-  align-items: end;
-}
-.filters.open {
-  display: grid;
-}
 .fld {
   display: grid;
   gap: var(--s-1);
@@ -123,9 +61,6 @@
 .fld .lbl {
   color: var(--ink-2);
   font-size: var(--t-sm);
-}
-.fld-wide {
-  grid-column: 1 / -1;
 }
 .sel,
 .inp {
@@ -211,18 +146,10 @@
   color: var(--accent);
   font-weight: 700;
 }
-@media (min-width: 900px) {
-  .filters-toggle {
-    display: none;
-  }
-  .filters {
-    display: grid;
-  }
-}
 
 /* Результаты */
 .cat-body {
-  padding: var(--s-5) 0 var(--s-7);
+  padding: var(--s-4) 0 var(--s-7);
   min-height: 50vh;
 }
 .res-head {

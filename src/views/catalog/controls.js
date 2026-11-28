@@ -1,17 +1,15 @@
 /**
- * Шапка каталога: заголовок, крошки, лента разделов, подкатегории и фильтры.
+ * Шапка и фильтры каталога: заголовок, крошки, разделы, темы раздела и боковая колонка фильтров.
  * Всё рисуется из состояния, поэтому после перехода по ссылке или «Назад» элементы совпадают с адресом.
  */
 import { GENRES, LANGUAGES, BOOK_TYPES } from '../../config/catalog.js';
-import { ICONS } from '../../core/icons.js';
 import { escapeHtml as esc } from '../../core/html.js';
-import { DEFAULT_STATE, SOURCES, buildHash, useOl } from '../../core/url-state.js';
+import { DEFAULT_STATE, SOURCES, useOl } from '../../core/url-state.js';
 import { t, has, getLang, genreName, subjectLabel } from '../../i18n/index.js';
 import { localBooks } from '../../services/local-library.js';
 import { el, catalog } from './state.js';
 
-const PALETTE_SIZE = 6;
-let optionsLang = null; // опции <select> зависят только от языка — пересобираем их только при его смене
+let optionsLang = null; // списки зависят только от языка — пересобираем их только при его смене
 
 /** Сколько фильтров отличается от значений по умолчанию: для счётчика и кнопки «Сбросить». */
 export function activeFilterCount(s) {
@@ -28,32 +26,60 @@ export function activeFilterCount(s) {
   ].filter(Boolean).length;
 }
 
+const countIn = (genreId) => localBooks().filter((b) => !genreId || b.genre === genreId).length;
+
+/** Радиосписок вместо <select>: все варианты видны сразу, выбор — одним нажатием. */
+function pickList(fieldset, name, items) {
+  fieldset.querySelector('.pick-list').innerHTML = items
+    .map(
+      ({ value, label, count }) => `<label class="pick-item">
+        <input type="radio" name="${name}" value="${esc(value)}">
+        <span>${esc(label)}</span>${count !== undefined ? `<span class="pick-n">${count}</span>` : ''}
+      </label>`,
+    )
+    .join('');
+}
+
 function fillOptions() {
   const lang = getLang();
   if (optionsLang === lang) return;
   optionsLang = lang;
-  el.fLang.innerHTML =
-    `<option value="">${esc(t('f.langAll'))}</option>` +
-    LANGUAGES.map((l) => `<option value="${esc(l.code)}">${esc(l[lang] || l.ru)}</option>`).join('');
-  el.fSrc.innerHTML = SOURCES.map(
-    (v) => `<option value="${v}">${esc(t('src.' + (v || 'all')))}</option>`,
-  ).join('');
-  // В списке типов только те, что реально есть в фонде: пустой фильтр раздражает.
+  pickList(el.fGenre, 'genre', [
+    { value: '', label: t('genres.all'), count: countIn('') },
+    ...GENRES.map((g) => ({ value: g.id, label: genreName(g), count: countIn(g.id) })),
+  ]);
+  pickList(
+    el.fSrc,
+    'src',
+    SOURCES.map((v) => ({ value: v, label: t('src.' + (v || 'all')) })),
+  );
+  // В списке типов только те, что реально есть в фонде: пустой вариант раздражает.
   const types = BOOK_TYPES.filter((ty) => localBooks().some((b) => b.type === ty));
-  el.fType.innerHTML =
-    `<option value="">${esc(t('type.all'))}</option>` +
-    types.map((ty) => `<option value="${ty}">${esc(t('type.' + ty))}</option>`).join('');
+  pickList(el.fType, 'type', [
+    { value: '', label: t('type.all') },
+    ...types.map((ty) => ({ value: ty, label: t('type.' + ty) })),
+  ]);
+  pickList(el.fLang, 'lang', [
+    { value: '', label: t('f.langAll') },
+    ...LANGUAGES.map((l) => ({ value: l.code, label: l[lang] || l.ru })),
+  ]);
 }
+
+const check = (fieldset, value) =>
+  fieldset.querySelectorAll('input[type="radio"]').forEach((input) => {
+    input.checked = input.value === value;
+  });
 
 export function syncControls() {
   const s = catalog.state;
   fillOptions();
-  el.fLang.value = s.lang;
+  check(el.fGenre, s.genre);
+  check(el.fSrc, s.src);
+  check(el.fType, s.type);
+  check(el.fLang, s.lang);
+  el.fType.disabled = s.src === 'ol'; // тип издания есть только у книг фонда
   el.fField.value = s.field;
   el.fSort.value = s.sort;
-  el.fSrc.value = s.src;
-  el.fType.value = s.type;
-  el.fType.disabled = s.src === 'ol';
   el.fFull.checked = s.full;
   el.fFull.disabled = !useOl(s); // «только полные» касается только Open Library
   el.fFull.closest('.switch').classList.toggle('is-disabled', !useOl(s));
@@ -62,6 +88,8 @@ export function syncControls() {
   if (document.activeElement !== el.fTo) el.fTo.value = s.to || '';
   [el.fFrom, el.fTo].forEach((i) => i.setAttribute('aria-invalid', 'false'));
   el.fFrom.max = el.fTo.max = String(new Date().getFullYear() + 1);
+  // Скрытые фильтры раскрыты, если в них что-то выбрано: иначе непонятно, почему книг мало.
+  if (s.field !== 'all' || s.from || s.to) el.moreFilters.open = true;
   const active = activeFilterCount(s);
   el.fReset.hidden = active === 0;
   el.filtersCount.hidden = active === 0;
@@ -77,32 +105,11 @@ function renderHeading(genre) {
     return;
   }
   const name = esc(genreName(genre));
-  el.catTitle.innerHTML = `<span class="gico">${ICONS[genre.icon] || ICONS.book}</span><span>${name}</span>`;
+  el.catTitle.textContent = genreName(genre);
   el.catDesc.textContent = has(`genre.${genre.id}.desc`)
     ? t(`genre.${genre.id}.desc`)
     : genre.subs.map(subjectLabel).join(', ');
   el.catCrumb.innerHTML = `<a href="#/books">${esc(t('cat.crumb'))}</a><span aria-hidden="true">/</span><span>${name}</span>`;
-}
-
-/** Ссылки разделов сохраняют запрос и фильтры: переключение раздела не сбрасывает поиск. */
-function renderGenreStrip(s) {
-  const pill = (g, i) => {
-    const current = g ? s.genre === g.id : !s.genre;
-    const href = buildHash({ ...s, genre: g ? g.id : '', sub: '' });
-    const icon = g ? ICONS[g.icon] || ICONS.book : ICONS.grid;
-    const n = localBooks().filter((b) => !g || b.genre === g.id).length;
-    return `<a class="gpill${g ? '' : ' gpill-all'}" href="${esc(href)}"${current ? ' aria-current="page"' : ''}>
-          <span class="gpill-ico ${g ? 'g' + (i % PALETTE_SIZE) : ''}">${icon}</span><span>${esc(g ? genreName(g) : t('genres.all'))}</span><span class="gpill-n">${n}</span></a>`;
-  };
-  el.genreStrip.innerHTML = pill(null, -1) + GENRES.map(pill).join('');
-  const currentPill = el.genreStrip.querySelector('[aria-current="page"]');
-  if (currentPill) {
-    const track = el.genreStrip;
-    track.scrollLeft = Math.max(
-      0,
-      currentPill.offsetLeft - (track.clientWidth - currentPill.offsetWidth) / 2,
-    );
-  }
 }
 
 function renderSubs(s, genre) {
@@ -122,6 +129,5 @@ export function renderChrome() {
   const s = catalog.state;
   const genre = GENRES.find((g) => g.id === s.genre);
   renderHeading(genre);
-  renderGenreStrip(s);
   renderSubs(s, genre);
 }

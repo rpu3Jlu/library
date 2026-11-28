@@ -192,7 +192,18 @@
     </div>
   </div>
 </div>
+
+<!-- ================= СТРАНИЦА КНИГИ И ПОЛКА (рисуются из src/views) ================= -->
+<div id="view-book" class="view" hidden></div>
+<div id="view-shelf" class="view" hidden></div>
 </main>
+
+<!-- Нижние вкладки на телефоне: главные разделы под большим пальцем -->
+<nav class="tabbar" data-i18n-aria="nav.tabs" aria-label="Разделы сайта">
+  <a href="#/" data-nav="home"><i data-icon="home"></i><span data-i18n="nav.home">Главная</span></a>
+  <a href="#/books" data-nav="books"><i data-icon="grid"></i><span data-i18n="nav.catalog">Каталог</span></a>
+  <a href="#/shelf" data-nav="shelf"><i data-icon="bookmark"></i><span data-i18n="nav.shelf">Полка</span><span class="tab-count" data-shelf-count hidden></span></a>
+</nav>
 
 <!-- ================= КОНТАКТЫ (в конце каждой страницы) ================= -->
 <section class="section contacts" id="contacts" aria-labelledby="contactsTitle" tabindex="-1">
@@ -305,12 +316,5 @@
   <div class="rd-foot" id="rdFoot" hidden><i data-icon="info"></i><span id="rdFootText"></span></div>
 </div>
 
-<!-- ================= ОКНО «ПОДРОБНЕЕ» ================= -->
-<div class="modal" id="bookModal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
-    <button type="button" class="icon-btn modal-close" id="mdClose" data-i18n-aria="md.close" aria-label="Закрыть"><i data-icon="close"></i></button>
-    <div id="mdContent"></div>
-  </div>
-</div>
 </body>
 </html>

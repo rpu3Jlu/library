@@ -9,16 +9,21 @@ import { ICONS } from '../core/icons.js';
 import { escapeHtml as esc, highlight } from '../core/html.js';
 import { debounce } from '../core/timing.js';
 import { formatNumber } from '../core/format.js';
-import { register } from '../core/registry.js';
+import { getBook, register } from '../core/registry.js';
 import { SETTINGS } from '../config/catalog.js';
 import { t } from '../i18n/index.js';
 import { searchEngine } from '../services/search/engine.js';
-import { accessKind, bookAuthors, bookTitle, hitLabel } from './book-view.js';
+import { accessKind, bookAuthors, bookHref, bookTitle, hitLabel } from './book-view.js';
 import { badgeHtml } from './book-actions.js';
 import { coverHtml } from './cover.js';
-import { openDetails } from './book-modal.js';
 
 const MIN = SETTINGS.minQueryLength;
+
+/** Выбор подсказки ведёт на страницу книги — как клик по карточке. */
+function openBook(uid) {
+  const book = getBook(uid);
+  if (book) location.hash = bookHref(book);
+}
 
 function optionHtml(b, i, popId, query, ctx) {
   const hit = ctx && ctx.context.get(b.uid);
@@ -129,7 +134,7 @@ export function createSearchBox(form, handlers) {
       e.preventDefault();
       const uid = options[active];
       hide();
-      openDetails(uid);
+      openBook(uid);
     }
   });
 
@@ -152,7 +157,7 @@ export function createSearchBox(form, handlers) {
     const option = e.target.closest('.sug');
     if (option) {
       hide();
-      openDetails(option.dataset.uid);
+      openBook(option.dataset.uid);
     } else if (e.target.closest('[data-sug="all"]')) {
       hide();
       lastFired = value();

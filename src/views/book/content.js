@@ -1,18 +1,18 @@
 /**
- * Разметка окна «Подробнее о книге». Отдельно от поведения окна (фокус, загрузка, закрытие),
- * чтобы шаблон можно было менять, не рискуя сломать доступность.
+ * Разметка страницы книги (#/book/…). Отдельно от поведения страницы (загрузка, полка, похожие),
+ * чтобы шаблон можно было менять, не трогая логику.
  */
-import { GENRES } from '../config/catalog.js';
-import { ICONS } from '../core/icons.js';
-import { escapeHtml as esc } from '../core/html.js';
-import { buildHash } from '../core/url-state.js';
-import { t, L, languageName, subjectLabel } from '../i18n/index.js';
-import { getOpenLibraryUrl } from '../services/open-library/index.js';
-import { searchEngine } from '../services/search/engine.js';
-import * as view from './book-view.js';
-import { badgesFor, actionsHtml } from './book-actions.js';
-import { coverHtml } from './cover.js';
-import { hitsFor, matchedTerms } from './search-context.js';
+import { GENRES } from '../../config/catalog.js';
+import { ICONS } from '../../core/icons.js';
+import { escapeHtml as esc } from '../../core/html.js';
+import { buildHash } from '../../core/url-state.js';
+import { t, L, genreName, languageName, subjectLabel } from '../../i18n/index.js';
+import { getOpenLibraryUrl } from '../../services/open-library/index.js';
+import { searchEngine } from '../../services/search/engine.js';
+import * as view from '../../ui/book-view.js';
+import { actionsHtml } from '../../ui/book-actions.js';
+import { coverHtml } from '../../ui/cover.js';
+import { hitsFor, matchedTerms } from '../../ui/search-context.js';
 
 const MAX_PARAGRAPHS = 12;
 const MAX_SUBJECTS = 10;
@@ -74,13 +74,13 @@ function descHtml(b, details) {
     return '<span class="sk sk-line w90"></span><span class="sk sk-line w90 sk-gap"></span><span class="sk sk-line w70 sk-gap"></span>';
   }
   if (details && details.error) {
-    return `<p>${esc(t('md.descErr'))} <button type="button" class="md-toggle" data-md="retry">${esc(t('err.retry'))}</button></p>`;
+    return `<p>${esc(t('md.descErr'))} <button type="button" class="bp-toggle" data-bp="retry">${esc(t('err.retry'))}</button></p>`;
   }
   const html = details && details.description ? descriptionHtml(details.description) : '';
-  return html || `<p class="md-empty">${esc(t('md.noDesc'))}</p>`;
+  return html || `<p class="bp-empty">${esc(t('md.noDesc'))}</p>`;
 }
 
-const section = (title, body) => `<div class="md-section"><h3>${esc(title)}</h3>${body}</div>`;
+const section = (title, body) => `<div class="bp-section"><h3>${esc(title)}</h3>${body}</div>`;
 
 function hitsHtml(b) {
   const ctx = hitsFor(b.uid);
@@ -89,7 +89,7 @@ function hitsHtml(b) {
     const text = searchEngine.snippet(b.id, p, matchedTerms(), 150);
     return `<li><a href="${esc(view.readLocalHref(b, view.hitPos(b, p)))}"><b>${esc(view.hitLabel(b, p))}</b><span>${text}</span></a></li>`;
   });
-  return section(t('md.hits'), `<ul class="md-hits">${items.join('')}</ul>`);
+  return section(t('md.hits'), `<ul class="bp-hits">${items.join('')}</ul>`);
 }
 
 /** Миниатюры страниц PDF: клик открывает читалку на этой странице. */
@@ -98,10 +98,10 @@ function pagesHtml(b) {
   const thumbs = Array.from({ length: b.pageCount }, (_, i) => {
     const n = i + 1;
     return `<a href="${esc(view.readLocalHref(b, n))}" aria-label="${esc(view.hitLabel(b, n))}">
-        <span class="md-thumb" style="aspect-ratio:1/${b.ratios[i]}"><img src="${esc(view.pageImage(b, n))}" alt="" loading="lazy" decoding="async"></span>
+        <span class="bp-thumb" style="aspect-ratio:1/${b.ratios[i]}"><img src="${esc(view.pageImage(b, n))}" alt="" loading="lazy" decoding="async"></span>
         <small>${n}</small></a>`;
   });
-  return section(t('md.pagesTitle'), `<div class="md-pages">${thumbs.join('')}</div>`);
+  return section(t('md.pagesTitle'), `<div class="bp-pages">${thumbs.join('')}</div>`);
 }
 
 /** Тема фонда, совпадающая с подкатегорией раздела, ведёт в раздел с фильтром, иначе — в поиск по теме. */
@@ -120,7 +120,7 @@ function subjectsHtml(b) {
       ? `<a href="${esc(subjectHref(b, s))}">${esc(subjectLabel(s))}</a>`
       : `<a href="${esc(buildHash({ q: s, field: 'subject' }))}">${esc(s)}</a>`,
   );
-  return section(t('md.subjects'), `<div class="md-subjects">${links.join('')}</div>`);
+  return section(t('md.subjects'), `<div class="bp-subjects">${links.join('')}</div>`);
 }
 
 function tocHtml(b) {
@@ -129,43 +129,56 @@ function tocHtml(b) {
     (c, i) =>
       `<li><a href="#/read/local/${encodeURIComponent(b.id)}/${i}"><i>${i + 1}</i>${esc(L(c.title))}</a></li>`,
   );
-  return section(t('md.toc'), `<ol class="md-toc">${items.join('')}</ol>`);
+  return section(t('md.toc'), `<ol class="bp-toc">${items.join('')}</ol>`);
 }
 
-function noteHtml(b) {
-  const kind = view.accessKind(b);
-  const pdfBook = view.isPdfBook(b);
-  const icons = {
-    local: pdfBook ? ICONS.download : ICONS.book,
-    full: ICONS.check,
-    fragment: ICONS.lock,
-    none: ICONS.info,
-  };
-  const text = pdfBook ? t('note.localPdf', { n: b.pageCount }) : t('note.' + kind);
-  return `<div class="note note-${kind}">${icons[kind]}<p>${esc(text)}</p></div>`;
+/** Одна честная фраза о том, что доступно: целиком, фрагмент или только сведения. */
+function availabilityText(b) {
+  if (view.isPdfBook(b)) return t('note.localPdf', { n: b.pageCount });
+  return t('note.' + view.accessKind(b));
 }
 
-export function modalHtml(b, { hint = '', details = null } = {}) {
+function shelfButton(b, onShelf) {
+  const label = t(onShelf ? 'shelf.remove' : 'shelf.add');
+  return `<button type="button" class="btn btn-outline" data-bp="shelf" aria-pressed="${onShelf}">${ICONS.bookmark}<span>${esc(label)}</span></button>`;
+}
+
+function crumbsHtml(b) {
+  const genre = GENRES.find((g) => g.id === b.genre);
+  const section = genre
+    ? `<a href="#/genre/${esc(genre.id)}">${esc(genreName(genre))}</a><span aria-hidden="true">/</span>`
+    : '';
+  return `<nav class="crumbs" aria-label="${esc(t('nav.crumbs'))}"><a href="#/books">${esc(t('cat.crumb'))}</a><span aria-hidden="true">/</span>${section}<span>${esc(view.bookTitle(b))}</span></nav>`;
+}
+
+/**
+ * Страница книги: том слева, сведения и действия справа, ниже — найденное, описание, страницы,
+ * оглавление, темы и похожие издания (их дорисовывает views/book/index.js после загрузки).
+ */
+export function bookPageHtml(b, { hint = '', details = null, onShelf = false } = {}) {
   const source =
     b.source === 'ol'
-      ? `<p class="md-source">${ICONS.info}<a href="${esc(getOpenLibraryUrl(b.key))}" target="_blank" rel="noopener noreferrer">${esc(t('md.source'))}</a></p>`
+      ? `<p class="bp-source"><a href="${esc(getOpenLibraryUrl(b.key))}" target="_blank" rel="noopener noreferrer">${esc(t('md.source'))}</a></p>`
       : '';
-  return `<div class="md-grid">
-      <div class="md-cover">${coverHtml(b, { size: 'L', hint })}</div>
-      <div>
-        <div class="md-badges">${badgesFor(b)}</div>
-        <h2 class="md-title" id="mdTitle">${esc(view.bookTitle(b))}</h2>
-        <p class="md-authors">${esc(view.bookAuthors(b))}</p>
-        ${b.publisher ? `<p class="md-publisher">${ICONS.book}<span>${esc(b.publisher)}</span></p>` : ''}
-        <div class="md-meta">${metaHtml(b)}</div>
-        ${noteHtml(b)}
-        <div class="md-actions">${actionsHtml(b, { inModal: true })}</div>
-        ${hitsHtml(b)}
-        ${section(t('md.desc'), `<div class="md-desc" id="mdDesc">${descHtml(b, details)}</div><button type="button" class="md-toggle" data-md="toggle" hidden></button>`)}
-        ${pagesHtml(b)}
-        ${tocHtml(b)}
-        ${subjectsHtml(b)}
-        ${source}
+  return `<div class="container bp">
+      ${crumbsHtml(b)}
+      <div class="bp-grid">
+        <div class="bp-cover">${coverHtml(b, { size: 'L', hint })}</div>
+        <div class="bp-info">
+          <p class="bp-authors">${esc(view.bookAuthors(b))}</p>
+          <h1 class="bp-title" id="bpTitle" tabindex="-1">${esc(view.bookTitle(b))}</h1>
+          ${b.publisher ? `<p class="bp-publisher">${esc(b.publisher)}</p>` : ''}
+          <div class="bp-meta">${metaHtml(b)}</div>
+          <p class="bp-note">${esc(availabilityText(b))}</p>
+          <div class="bp-actions">${actionsHtml(b)}${shelfButton(b, onShelf)}</div>
+          ${hitsHtml(b)}
+          ${section(t('md.desc'), `<div class="bp-desc" id="bpDesc">${descHtml(b, details)}</div><button type="button" class="bp-toggle" data-bp="toggle" hidden></button>`)}
+          ${pagesHtml(b)}
+          ${tocHtml(b)}
+          ${subjectsHtml(b)}
+          ${source}
+        </div>
       </div>
+      <section class="bp-similar" id="bpSimilar" aria-labelledby="bpSimilarTitle" hidden></section>
     </div>`;
 }

@@ -1,57 +1,50 @@
-/* Окно «Подробнее о книге». */
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 250;
+/* Страница книги (#/book/…): том слева, сведения справа, ниже — описание, страницы и похожие издания. */
+.bp {
+  padding-top: var(--s-5);
+  padding-bottom: var(--s-7);
+}
+.bp .crumbs {
+  margin-bottom: var(--s-5);
+}
+.bp-grid {
   display: grid;
-  place-items: center;
-  padding: var(--s-4);
-  background: rgba(20, 18, 16, 0.55);
+  gap: var(--s-6);
 }
-.modal-card {
-  position: relative;
-  width: min(100%, 920px);
-  max-height: calc(100dvh - 2 * var(--s-4));
-  overflow-y: auto;
-  padding: var(--s-6) var(--s-5) var(--s-5);
-  background: var(--surface);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-2);
+.bp-cover {
+  width: min(200px, 55%);
+  padding: var(--s-2) 0 0 var(--s-4); /* место под корешок повёрнутого тома */
 }
-.modal-close {
-  position: absolute;
-  top: var(--s-2);
-  right: var(--s-2);
+.bp-info {
+  min-width: 0;
+  max-width: 760px;
 }
-.md-grid {
-  display: grid;
-  gap: var(--s-5);
-}
-.md-cover {
-  width: min(180px, 50%);
-}
-.md-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1);
-  margin-bottom: var(--s-3);
-}
-.md-title {
+.bp-title {
   font-size: var(--t-xl);
+  margin-top: var(--s-1);
+  outline: none;
 }
-.md-authors {
-  margin-top: var(--s-2);
+.bp-authors {
   color: var(--ink-2);
 }
-.md-publisher {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin-top: var(--s-1);
+.bp-publisher {
+  margin-top: var(--s-2);
   color: var(--muted);
   font-size: var(--t-sm);
 }
-.md-meta {
+.bp-note {
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+.bp-similar {
+  margin-top: var(--s-7);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--rule);
+}
+.bp-similar h2 {
+  font-size: var(--t-lg);
+  margin-bottom: var(--s-4);
+}
+.bp-meta {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
   gap: var(--s-3);
@@ -60,75 +53,62 @@
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
 }
-.md-meta small {
+.bp-meta small {
   display: block;
   color: var(--muted);
   font-size: var(--t-xs);
 }
-.md-meta b {
+.bp-meta b {
   display: block;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.note {
-  display: flex;
-  gap: var(--s-3);
-  padding: var(--s-3) var(--s-4);
-  border-radius: var(--radius);
-  background: var(--paper-2);
-  color: var(--ink-2);
-  font-size: var(--t-sm);
-}
-.note > svg {
-  margin-top: 2px;
-  color: var(--muted);
-}
-.md-actions {
+.bp-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
   margin: var(--s-4) 0;
 }
-.md-section {
+.bp-section {
   margin-top: var(--s-5);
 }
-.md-section h3 {
+.bp-section h3 {
   font-family: var(--f-ui);
   font-size: var(--t-sm);
   color: var(--muted);
   margin-bottom: var(--s-2);
 }
-.md-desc {
+.bp-desc {
   display: grid;
   gap: var(--s-3);
   color: var(--ink-2);
   font-family: var(--f-read);
   line-height: 1.6;
 }
-.md-desc.clamped {
+.bp-desc.clamped {
   max-height: 210px;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 65%, transparent);
   mask-image: linear-gradient(#000 65%, transparent);
 }
-.md-empty {
+.bp-empty {
   color: var(--muted);
 }
-.md-toggle {
+.bp-toggle {
   margin-top: var(--s-2);
   color: var(--accent);
   font-weight: 700;
 }
-.md-hits {
+.bp-hits {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: var(--s-2);
 }
-.md-hits a {
+.bp-hits a {
   display: grid;
   gap: 2px;
   padding: var(--s-2) var(--s-3);
@@ -137,76 +117,76 @@
   font-size: var(--t-sm);
   color: var(--ink-2);
 }
-.md-hits a:hover {
+.bp-hits a:hover {
   border-color: var(--rule-strong);
 }
-.md-hits b {
+.bp-hits b {
   color: var(--ink);
 }
-.md-pages {
+.bp-pages {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: var(--s-2);
 }
-.md-pages a {
+.bp-pages a {
   display: grid;
   gap: 2px;
   text-align: center;
   color: var(--muted);
   font-size: var(--t-xs);
 }
-.md-thumb {
+.bp-thumb {
   display: block;
   overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: 3px;
   background: #fff;
 }
-.md-thumb img {
+.bp-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.md-pages a:hover .md-thumb {
+.bp-pages a:hover .bp-thumb {
   border-color: var(--ink-2);
 }
-.md-toc {
+.bp-toc {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
   gap: var(--s-1);
 }
-.md-toc a {
+.bp-toc a {
   display: flex;
   gap: var(--s-3);
   padding: var(--s-1) 0;
 }
-.md-toc a:hover {
+.bp-toc a:hover {
   color: var(--accent);
 }
-.md-toc i {
+.bp-toc i {
   font-style: normal;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   min-width: 1.5em;
 }
-.md-subjects {
+.bp-subjects {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
 }
-.md-subjects a {
+.bp-subjects a {
   padding: 2px var(--s-2);
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   font-size: var(--t-sm);
   color: var(--ink-2);
 }
-.md-subjects a:hover {
+.bp-subjects a:hover {
   border-color: var(--ink-2);
 }
-.md-source {
+.bp-source {
   display: flex;
   align-items: center;
   gap: var(--s-2);
@@ -214,19 +194,33 @@
   color: var(--muted);
   font-size: var(--t-sm);
 }
-.md-source a {
+.bp-source a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-@media (min-width: 720px) {
-  .modal-card {
-    padding: var(--s-6);
+@media (min-width: 760px) {
+  .bp-grid {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--s-7);
+    align-items: start;
   }
-  .md-grid {
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: var(--s-6);
-  }
-  .md-cover {
+  .bp-cover {
     width: 100%;
+    position: sticky;
+    top: calc(var(--hdr) + var(--s-5));
   }
+}
+
+/* Моя полка */
+.shelf-page {
+  padding-top: var(--s-6);
+  padding-bottom: var(--s-7);
+}
+.shelf-page h1 {
+  font-size: var(--t-xl);
+  outline: none;
+}
+.shelf-lead {
+  margin: var(--s-2) 0 var(--s-6);
+  color: var(--ink-2);
 }

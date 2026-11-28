@@ -52,3 +52,12 @@ export const hasPageImages = (b) => Boolean(b.pageImages || b.pagesDir);
 export const hitLabel = (b, n) => t(b.format === 'pdf' ? 'hit.page' : 'hit.chapter', { n });
 /** Поиск нумерует главы с 1, а адрес читалки — с 0. */
 export const hitPos = (b, n) => (b.format === 'pdf' ? n : n - 1);
+
+/**
+ * Адрес страницы книги. Ключ Open Library «/works/OL123W» укорачивается до «OL123W»:
+ * так ссылка читается и не содержит лишних слэшей.
+ */
+export const bookHref = (b) =>
+  b.source === 'local'
+    ? `#/book/local/${encodeURIComponent(b.id)}`
+    : `#/book/ol/${encodeURIComponent(b.key.replace('/works/', ''))}`;

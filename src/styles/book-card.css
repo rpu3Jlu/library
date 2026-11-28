@@ -24,7 +24,7 @@
   font-weight: 700;
   line-height: 1.3;
 }
-.bcard-title button {
+.bcard-title a {
   text-align: left;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -33,7 +33,7 @@
   overflow-wrap: anywhere;
 }
 /* Вся карточка кликабельна: невидимая область кнопки названия растянута на карточку. */
-.bcard-title button::after {
+.bcard-title a::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -252,8 +252,8 @@
 .cont-item .cv-author {
   display: none;
 }
-/* В окне книги том сразу повёрнут: толщина там — часть сведений о книге. */
-.md-cover .volume {
+/* На странице книги том сразу повёрнут: толщина там — часть сведений о книге. */
+.bp-cover .volume {
   transform: var(--pose);
 }
 

@@ -4,13 +4,15 @@ import { GENRES } from './config/catalog.js';
 import { applyStatic, dictionaries, onLangChange } from './i18n/index.js';
 import { initLocalLibrary, loadFulltext } from './services/local-library.js';
 import { searchEngine } from './services/search/engine.js';
-import { initBookModal } from './ui/book-modal.js';
 import { watchBrokenCovers } from './ui/cover.js';
 import { enhanceHScroll } from './ui/h-scroll.js';
 import { initCatalog } from './views/catalog/index.js';
 import { initContacts, scrollToContacts } from './views/contacts.js';
 import { renderHome, initHeroSearch } from './views/home.js';
-import { fillIcons, initLayout, renderNav, syncLangButtons } from './views/layout.js';
+import { fillIcons, initLayout, renderNav, syncLangButtons, syncShelfCount } from './views/layout.js';
+import { initBookPage } from './views/book/index.js';
+import { initShelf } from './views/shelf.js';
+import { shelf } from './core/shelf.js';
 import { initReader } from './views/reader/index.js';
 import { startRouter } from './app.js';
 
@@ -37,7 +39,9 @@ function init() {
   renderNav();
   renderHome();
   initLayout({ onContacts: scrollToContacts });
-  initBookModal();
+  initBookPage();
+  initShelf();
+  shelf.onChange(syncShelfCount);
   watchBrokenCovers();
   initReader();
   initCatalog();

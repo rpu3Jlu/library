@@ -7,7 +7,15 @@ import { progress } from '../core/progress.js';
 import { register } from '../core/registry.js';
 import { t } from '../i18n/index.js';
 import { searchEngine } from '../services/search/engine.js';
-import { accessKind, bookTitle, bookAuthors, readLocalHref, hitLabel, hitPos } from './book-view.js';
+import {
+  accessKind,
+  bookHref,
+  bookTitle,
+  bookAuthors,
+  readLocalHref,
+  hitLabel,
+  hitPos,
+} from './book-view.js';
 import { coverHtml } from './cover.js';
 import { hitsFor, matchedTerms } from './search-context.js';
 
@@ -42,7 +50,7 @@ function accessLine(b) {
 }
 
 /**
- * Карточка — обложка и три строки: название, «автор, год», доступность. Действия живут в окне книги:
+ * Карточка — обложка и три строки: название, «автор, год», доступность. Действия живут на странице книги:
  * в сетке из десятков книг кнопки у каждой превращаются в шум.
  */
 export function bookCard(b, { query = '', hint = '' } = {}) {
@@ -51,10 +59,8 @@ export function bookCard(b, { query = '', hint = '' } = {}) {
   const title = bookTitle(b);
   const byline = [bookAuthors(b), b.year].filter(Boolean).join(', ');
   return `<article class="bcard" data-uid="${esc(b.uid)}">
-      <button type="button" class="bcard-cover" data-action="details" aria-label="${esc(t('act.detailsOf'))}: ${esc(title)}">
-        ${coverHtml(b, { hint })}
-      </button>
-      <h3 class="bcard-title"><button type="button" data-action="details">${marked(b, title, query)}</button></h3>
+      <div class="bcard-cover">${coverHtml(b, { hint })}</div>
+      <h3 class="bcard-title"><a href="${esc(bookHref(b))}">${marked(b, title, query)}</a></h3>
       <p class="bcard-author">${marked(b, byline, query)}</p>
       <p class="bcard-access">${esc(accessLine(b))}</p>
       ${hitLineHtml(b)}

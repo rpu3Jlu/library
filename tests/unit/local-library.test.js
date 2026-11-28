@@ -4,9 +4,12 @@ import ru from '../../src/i18n/ru.json';
 import uz from '../../src/i18n/uz.json';
 import { BOOK_TYPES, GENRES } from '../../src/config/catalog.js';
 
+const chapter = { title: { ru: 'Глава' }, content: { ru: ['Текст'] } };
+const pdfBook = (extra) => ({ id: 'x', format: 'pdf', pdf: 'books/pdf/x.pdf', pageCount: 2, ...extra });
+
 describe('normalizeLocal', () => {
   it('отбрасывает книгу с плохим id', () => {
-    expect(normalizeLocal({ id: '../etc' })).toBeNull();
+    expect(normalizeLocal({ id: '../etc', chapters: [chapter] })).toBeNull();
     expect(normalizeLocal(null)).toBeNull();
   });
   it('небезопасные пути к файлам не попадают в данные', () => {
@@ -15,18 +18,25 @@ describe('normalizeLocal', () => {
       format: 'pdf',
       pdf: 'https://evil.example/a.pdf',
       cover: 'javascript:alert(1)',
-      pagesDir: '../secret',
+      pagesDir: 'books/pages/x',
       pageCount: 2,
     });
-    expect(b).toMatchObject({ pdf: null, cover: null, pagesDir: null, pageCount: 2 });
+    expect(b).toMatchObject({ pdf: null, cover: null, pagesDir: 'books/pages/x', pageCount: 2 });
   });
   it('подставляет пропорции A4, если замера страницы нет', () => {
-    const b = normalizeLocal({ id: 'x', format: 'pdf', pageCount: 2, ratios: [1.3, 'bad'] });
+    const b = normalizeLocal(pdfBook({ ratios: [1.3, 'bad'] }));
     expect(b.ratios).toEqual([1.3, 1.414]);
   });
   it('узбекский текст по умолчанию берётся из русского', () => {
-    const b = normalizeLocal({ id: 'x', title: { ru: 'Право' } });
+    const b = normalizeLocal({ id: 'x', title: { ru: 'Право' }, chapters: [chapter] });
     expect(b.title).toEqual({ ru: 'Право', uz: 'Право' });
+  });
+  // #5: одна такая запись раньше роняла читалку и весь блок «Продолжить чтение».
+  it('книга, которую нечем открыть, отбрасывается', () => {
+    expect(normalizeLocal({ id: 'empty-text', chapters: [] })).toBeNull();
+    expect(normalizeLocal({ id: 'no-file', format: 'pdf', pageCount: 3 })).toBeNull();
+    expect(normalizeLocal({ id: 'bad-dir', format: 'pdf', pageCount: 3, pagesDir: '../x' })).toBeNull();
+    expect(normalizeLocal(pdfBook({ pageCount: 0 }))).not.toBeNull(); // есть файл — откроется в просмотрщике
   });
 });
 

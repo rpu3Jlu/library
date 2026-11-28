@@ -1,16 +1,13 @@
-/* Порядок важен: файлы идут в том же порядке, что и в исходной таблице стилей (каскад). */
+/* Точка сборки стилей: порядок задаёт каскад — от токенов к частным блокам. */
+@import './fonts.css';
 @import './tokens.css';
 @import './base.css';
 @import './header.css';
 @import './search-box.css';
 @import './home.css';
 @import './h-scroll.css';
-@import './catalog.css';
 @import './book-card.css';
+@import './catalog.css';
 @import './modal.css';
-@import './contacts-footer.css';
 @import './reader.css';
-@import './motion.css';
-@import './details.css';
-@import './reader-pdf.css';
-@import './branch.css';
+@import './layout-end.css';

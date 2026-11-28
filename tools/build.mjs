@@ -26,7 +26,14 @@ const builds = [
   { ...shared, entryPoints: ['src/main.js'], outfile: 'assets/app.js', format: 'iife' },
   // Тема ставится до отрисовки, поэтому этот файл крошечный и подключается синхронно в <head>.
   { ...shared, entryPoints: ['src/theme-init.js'], outfile: 'assets/theme-init.js', format: 'iife' },
-  { ...shared, entryPoints: ['src/styles/index.css'], outfile: 'assets/app.css' },
+  // Шрифты копируются в assets/fonts/ под своими именами: так их можно указать в <link rel=preload>.
+  {
+    ...shared,
+    entryPoints: ['src/styles/index.css'],
+    outfile: 'assets/app.css',
+    loader: { '.woff2': 'file' },
+    assetNames: 'fonts/[name]',
+  },
 ];
 
 if (watch) {

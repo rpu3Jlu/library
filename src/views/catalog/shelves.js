@@ -7,52 +7,28 @@ import { GENRES } from '../../config/catalog.js';
 import { ICONS } from '../../core/icons.js';
 import { escapeHtml as esc } from '../../core/html.js';
 import { formatNumber } from '../../core/format.js';
-import { progress } from '../../core/progress.js';
 import { buildHash, toApiParams, useOl } from '../../core/url-state.js';
 import { enhanceHScroll } from '../../ui/h-scroll.js';
-import { t, L, genreName } from '../../i18n/index.js';
-import { localBooks } from '../../services/local-library.js';
+import { t, genreName } from '../../i18n/index.js';
 import { searchBooks, isAbortError } from '../../services/open-library/index.js';
 import { bookCard, skeletonCards } from '../../ui/book-card.js';
-import { coverHtml } from '../../ui/cover.js';
-import { hitLabel, readLocalHref } from '../../ui/book-view.js';
+import { continueReadingHtml } from '../../ui/continue-reading.js';
 import { setSearchContext } from '../../ui/search-context.js';
 import { stateHtml, alertHtml, errorText } from '../../ui/state-block.js';
 import { el, catalog, searchLocal } from './state.js';
 
-const PALETTE_SIZE = 6;
-const CONTINUE_LIMIT = 4;
-
+/** Стрелки ленты: подпись для скринридера словами, а не символом «←». */
 export const hsButtons = (dir) =>
-  `<button type="button" class="hs-btn" data-hs="${dir}" aria-label="${dir === 'prev' ? '←' : '→'}">${dir === 'prev' ? ICONS.chevL : ICONS.chevR}</button>`;
+  `<button type="button" class="hs-btn" data-hs="${dir}" aria-label="${esc(t('hs.' + dir))}">${dir === 'prev' ? ICONS.chevL : ICONS.chevR}</button>`;
 
-function continueReadingHtml() {
-  const books = localBooks()
-    .filter((b) => progress.get(b.id) && progress.percent(b) < 100)
-    .sort((a, b) => (progress.get(b.id).at || 0) - (progress.get(a.id).at || 0))
-    .slice(0, CONTINUE_LIMIT);
-  if (!books.length) return '';
-  const items = books.map((b) => {
-    const p = progress.get(b.id);
-    const pct = progress.percent(b);
-    const where =
-      b.format === 'pdf' ? hitLabel(b, p.last || 1) : L((b.chapters[p.last] || b.chapters[0]).title);
-    return `<a class="cont-item" href="${esc(readLocalHref(b))}">${coverHtml(b)}
-          <span class="cont-text"><b>${esc(L(b.title))}</b><small>${esc(where)} · ${pct}%</small>
-          <span class="bcard-progress"><span style="width:${pct}%"></span></span></span></a>`;
-  });
-  return `<section class="shelf"><div class="shelf-head"><div class="shelf-title"><span class="shelf-ico g1">${ICONS.clock}</span><div><h2>${esc(t('cont.title'))}</h2></div></div></div>
-      <div class="cont-row">${items.join('')}</div></section>`;
-}
-
-function shelfHtml(g, i, s, ol) {
+function shelfHtml(g, s, ol) {
   const local = searchLocal({ ...s, genre: g.id, sub: '' }).books;
   if (!ol && !local.length) return '';
   const count = local.length ? t('genres.local', { n: local.length }) : '';
   const cards = local.map((b) => bookCard(b, { hint: g.id })).join('');
   return `<section class="shelf" data-shelf="${esc(g.id)}" data-hint="${esc(g.id)}">
           <div class="shelf-head">
-            <div class="shelf-title"><span class="shelf-ico g${i % PALETTE_SIZE}">${ICONS[g.icon] || ICONS.book}</span>
+            <div class="shelf-title">
               <div><h2>${esc(genreName(g))}</h2><small data-shelf-count>${esc(count)}</small></div></div>
             <a class="shelf-link" href="${esc(buildHash({ ...s, genre: g.id, sub: '' }))}">${esc(t('shelf.seeAll'))}${ICONS.arrow}</a>
           </div>
@@ -76,7 +52,7 @@ export function renderShelves({ fromMemory = false } = {}) {
   let html = continueReadingHtml();
   if (s.lang === 'uzb' && ol) html += alertHtml('info', t('res.uzbNote'));
   if (s.type && s.src !== 'local') html += alertHtml('info', t('f.typeNote'));
-  const shelves = GENRES.map((g, i) => shelfHtml(g, i, s, ol)).filter(Boolean);
+  const shelves = GENRES.map((g) => shelfHtml(g, s, ol)).filter(Boolean);
   html += shelves.join('');
   if (!shelves.length) {
     const reset = { label: t('empty.reset'), attrs: 'data-cat="reset"', icon: 'refresh' };

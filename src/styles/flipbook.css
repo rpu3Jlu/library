@@ -1,0 +1,158 @@
+/*
+ * Режим «Книга» в читалке PDF: разворот сканов на широком экране, одна страница на узком.
+ * Размер листа считается от области просмотра (container query), поэтому книга целиком
+ * помещается на экране при любом окне и не требует пересчёта в JS при ресайзе.
+ */
+.rd-flip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  /* снизу — место под плавающую панель листания, чтобы она не закрывала низ страницы */
+  padding: var(--s-5) var(--s-4) 80px;
+  background: var(--paper);
+  container-type: size;
+  overflow: hidden;
+}
+.flipbook {
+  /* место под записку о конце фрагмента держим всегда: иначе книга подпрыгнет, когда та появится */
+  --avail-h: calc(100cqh - 4rem);
+  --pw: min(
+    calc(var(--avail-h) / var(--ratio, 1.414)),
+    calc((100cqw - 2 * var(--edge, 8px) - 8px) / 2),
+    680px
+  );
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--pw) var(--pw);
+  height: calc(var(--pw) * var(--ratio, 1.414));
+  /* горизонтальный жест — перелистывание, вертикальный и щипок остаются браузеру */
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity var(--dur) ease;
+}
+.flipbook.flip-single {
+  --pw: min(calc(var(--avail-h) / var(--ratio, 1.414)), calc(100cqw - var(--edge, 8px) - 4px));
+  grid-template-columns: var(--pw);
+  margin-right: var(--edge, 8px);
+}
+.flipbook.busy {
+  opacity: 0.85;
+  cursor: progress;
+}
+.flip-single .flip-left,
+.flip-single .flip-stack-left {
+  display: none;
+}
+.flip-page {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+}
+.flip-page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* Скан прижат к корешку: если пропорция страницы чуть другая, поле остаётся с внешней стороны */
+.flip-left img {
+  object-position: 100% 50%;
+}
+.flip-right img {
+  object-position: 0 50%;
+}
+.flip-page.blank {
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+.flip-page.blank img,
+.flip-page.blank::after {
+  display: none;
+}
+/* Тень у корешка: без неё разворот выглядит двумя картинками рядом, а не раскрытой книгой */
+.flip-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.flip-left::after {
+  background: linear-gradient(to left, rgb(0 0 0 / 22%), rgb(0 0 0 / 8%) 1.5%, rgb(0 0 0 / 0%) 9%);
+}
+.flip-right::after {
+  background: linear-gradient(to right, rgb(0 0 0 / 22%), rgb(0 0 0 / 8%) 1.5%, rgb(0 0 0 / 0%) 9%);
+}
+.flip-single .flip-right::after {
+  background: linear-gradient(to right, rgb(0 0 0 / 8%), rgb(0 0 0 / 0%) 4%);
+}
+/* Обрез книги: слева растёт прочитанное, справа тает оставшееся */
+.flip-stack {
+  position: absolute;
+  inset-block: 2px;
+  width: var(--edge, 8px);
+  background: repeating-linear-gradient(90deg, var(--surface) 0 2px, var(--rule) 2px 3px);
+  transition: transform var(--turn) var(--ease-out);
+}
+.flip-stack-left {
+  left: calc(-1 * var(--edge, 8px));
+  transform: scaleX(var(--stack-left, 0));
+  transform-origin: right;
+}
+.flip-stack-right {
+  right: calc(-1 * var(--edge, 8px));
+  transform: scaleX(var(--stack-right, 1));
+  transform-origin: left;
+}
+.flip-canvas {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: none;
+  pointer-events: none;
+}
+.flip-canvas.on {
+  display: block;
+}
+.flip-end {
+  max-width: 52ch;
+  min-height: 2lh;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  visibility: hidden;
+}
+.flip-end.on {
+  visibility: visible;
+}
+/* Лист пролетает под панелью листания, а не поверх неё */
+.rd-pdf .rd-float {
+  z-index: 2;
+}
+@media (min-width: 900px) {
+  /* В «Книге» миниатюр нет — панель встаёт по центру книги, а не со сдвигом под колонку миниатюр */
+  .rd-pdf:has(.rd-thumbs[hidden]) .rd-float {
+    left: 50%;
+  }
+}
+/* Сканы в тёмной теме чуть приглушены, как обложки в каталоге: белая бумага не слепит */
+:root[data-theme='dark'] .flip-page:not(.blank),
+:root[data-theme='dark'] .flip-canvas {
+  filter: brightness(0.88);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flipbook,
+  .flip-stack {
+    transition: none;
+  }
+}

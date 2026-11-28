@@ -2,6 +2,7 @@
  * Режим PDF-книг фонда.
  *   «Страницы» — заранее отрисованные картинки: работают везде, включая телефоны, где встроенного
  *                просмотрщика PDF нет; миниатюры, масштаб, «по ширине», клавиши ← → + −.
+ *   «Книга»    — те же картинки разворотами с перелистыванием (flip-view.js).
  *   «PDF»      — оригинальный файл во встроенном просмотрщике браузера (на компьютере).
  */
 import { escapeHtml as esc } from '../../core/html.js';
@@ -10,6 +11,7 @@ import { progress } from '../../core/progress.js';
 import { t, L } from '../../i18n/index.js';
 import { hasPageImages, hitLabel, localPdf, pageImage } from '../../ui/book-view.js';
 import { el, reader, ZOOMS, DEFAULT_ZOOM } from './state.js';
+import { mountFlip, unmountFlip, flipActive, flipGo, flipStep, flipUi } from './flip-view.js';
 
 const PAGE_WIDTH_PX = 820; // ширина страницы при масштабе 100 %
 const PAGE_TOP_GAP = 16;
@@ -65,12 +67,29 @@ function setCurrentPage(page) {
   history.replaceState(null, '', `#/read/local/${encodeURIComponent(reader.book.id)}/${page}`);
 }
 
+/** Режим, который реально показан: без картинок страниц остаётся только PDF, без файла — только картинки. */
+export function activeView(b = reader.book) {
+  if (!hasPageImages(b)) return 'pdf';
+  if (!localPdf(b) && reader.view === 'pdf') return 'pages';
+  return reader.view;
+}
+
+/** В «Книге» листают разворотами, поэтому шаг берёт сама книга, а не номер страницы ± 1. */
+export function stepPage(dir) {
+  if (flipActive()) flipStep(dir);
+  else goPage(reader.page + dir);
+}
+
+/** null — лист ещё летит: меняем только подпись в панели, адрес и прогресс дождутся, пока он ляжет. */
+const onFlipPage = (page) => (page === null ? updatePageUi() : setCurrentPage(page));
+
 export function updatePageUi() {
   const b = reader.book;
   if (!b || reader.mode !== 'pdf') return;
-  el.pgInfo.textContent = t('rd.page', { i: reader.page, n: b.pageCount });
-  el.pgPrev.disabled = reader.page <= 1;
-  el.pgNext.disabled = reader.page >= b.pageCount;
+  const flip = flipActive() ? flipUi(b) : null;
+  el.pgInfo.textContent = flip ? flip.info : t('rd.page', { i: reader.page, n: b.pageCount });
+  el.pgPrev.disabled = flip ? flip.atStart : reader.page <= 1;
+  el.pgNext.disabled = flip ? flip.atEnd : reader.page >= b.pageCount;
   el.rdProg.style.width = (reader.page / b.pageCount) * 100 + '%';
   el.rdThumbs.querySelectorAll('.thumb').forEach((th) => {
     const on = Number(th.dataset.thumb) === reader.page;
@@ -103,8 +122,13 @@ export function goPage(page) {
   const b = reader.book;
   if (!b || reader.mode !== 'pdf') return;
   const p = Math.min(Math.max(1, page), b.pageCount);
+  const view = activeView(b);
+  if (view === 'book') {
+    flipGo(p); // адрес обновит сама книга, когда встанет на разворот с этой страницей
+    return;
+  }
   setCurrentPage(p);
-  if (reader.view === 'pdf' || !hasPageImages(b)) showNative(true);
+  if (view === 'pdf') showNative(true);
   else scrollToPage(p);
 }
 
@@ -176,16 +200,16 @@ export function renderPdf() {
   const b = reader.book;
   const pdf = localPdf(b);
   renderLinks(pdf);
-  // Переключатель режимов нужен, только когда есть и картинки страниц, и сам файл.
-  const hasPages = hasPageImages(b);
-  el.viewPages.hidden = !hasPages;
+  // Без картинок страниц выбирать не из чего: остаётся только PDF.
+  el.viewSwitch.hidden = !hasPageImages(b);
   el.viewPdf.hidden = !pdf;
-  el.viewSwitch.hidden = !hasPages || !pdf;
-  const view = !hasPages ? 'pdf' : !pdf ? 'pages' : reader.view;
-  el.viewPages.setAttribute('aria-pressed', String(view === 'pages'));
-  el.viewPdf.setAttribute('aria-pressed', String(view === 'pdf'));
-  el.viewPages.lastElementChild.textContent = t('rd.viewPages');
-  el.viewPdf.lastElementChild.textContent = t('rd.viewPdf');
+  const view = activeView(b);
+  const buttons = { pages: el.viewPages, book: el.viewBook, pdf: el.viewPdf };
+  const labels = { pages: 'rd.viewPages', book: 'rd.viewBook', pdf: 'rd.viewPdf' };
+  Object.entries(buttons).forEach(([name, button]) => {
+    button.setAttribute('aria-pressed', String(view === name));
+    button.lastElementChild.textContent = t(labels[name]);
+  });
 
   if (reader.renderedPdf !== b.id) {
     reader.renderedPdf = b.id;
@@ -193,7 +217,14 @@ export function renderPdf() {
   }
   el.rdPages.hidden = view !== 'pages';
   el.rdThumbs.hidden = view !== 'pages';
-  el.rdFloat.hidden = view !== 'pages';
+  el.rdFloat.hidden = view === 'pdf';
+  // Масштаб в «Книге» не нужен: разворот всегда вписан в экран целиком.
+  [el.zoomOut, el.zoomIn, el.zoomFit, el.zoomSep].forEach((node) => {
+    node.hidden = view !== 'pages';
+  });
+  el.rdFlip.hidden = view !== 'book';
+  if (view === 'book') mountFlip(b, reader.page, onFlipPage);
+  else unmountFlip();
   el.rdNative.hidden = view !== 'pdf';
   if (view === 'pdf') showNative();
   else removeNative();
@@ -207,6 +238,7 @@ export function renderPdf() {
 
 export function resetPdfView() {
   if (reader.pageObserver) reader.pageObserver.disconnect();
+  unmountFlip();
   removeNative();
   reader.renderedPdf = null;
   el.rdPagesInner.innerHTML = '';

@@ -273,7 +273,8 @@
     <div class="rd-tools">
       <div class="seg" id="viewSwitch" role="group" data-i18n-aria="rd.view" aria-label="Режим просмотра" hidden>
         <button type="button" id="viewPages" aria-pressed="true"><i data-icon="layers"></i><span>Страницы</span></button>
-        <button type="button" id="viewPdf" aria-pressed="false"><i data-icon="book"></i><span>PDF</span></button>
+        <button type="button" id="viewBook" aria-pressed="false"><i data-icon="book"></i><span>Книга</span></button>
+        <button type="button" id="viewPdf" aria-pressed="false"><i data-icon="file"></i><span>PDF</span></button>
       </div>
       <button type="button" class="icon-btn txt-btn" id="fsMinus" data-i18n-aria="rd.smaller" aria-label="Уменьшить шрифт"><span aria-hidden="true">A−</span></button>
       <button type="button" class="icon-btn txt-btn" id="fsPlus" data-i18n-aria="rd.bigger" aria-label="Увеличить шрифт"><span aria-hidden="true">A+</span></button>
@@ -301,12 +302,16 @@
     <div class="rd-pages" id="rdPages" tabindex="0">
       <div class="rd-pages-inner" id="rdPagesInner"></div>
     </div>
+    <div class="rd-flip" id="rdFlip" hidden>
+      <div class="flipbook" id="rdFlipBook" role="group"></div>
+      <p class="flip-end" id="rdFlipEnd" aria-live="polite"></p>
+    </div>
     <div class="rd-native" id="rdNative" hidden></div>
     <div class="rd-float" id="rdFloat" role="toolbar" data-i18n-aria="rd.toolbar" aria-label="Листание и масштаб">
       <button type="button" id="pgPrev" data-i18n-aria="rd.prevPage" aria-label="Предыдущая страница"><i data-icon="chevL"></i></button>
       <span id="pgInfo" aria-live="polite"></span>
       <button type="button" id="pgNext" data-i18n-aria="rd.nextPage" aria-label="Следующая страница"><i data-icon="chevR"></i></button>
-      <span class="sep" aria-hidden="true"></span>
+      <span class="sep" id="zoomSep" aria-hidden="true"></span>
       <button type="button" id="zoomOut" data-i18n-aria="rd.zoomOut" aria-label="Уменьшить"><i data-icon="minus"></i></button>
       <button type="button" id="zoomIn" data-i18n-aria="rd.zoomIn" aria-label="Увеличить"><i data-icon="plus"></i></button>
       <button type="button" id="zoomFit" class="fit" data-i18n-aria="rd.fit" aria-label="По ширине" aria-pressed="true"><i data-icon="expand"></i></button>

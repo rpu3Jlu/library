@@ -12,13 +12,15 @@ import { scrollLock } from '../../ui/scroll-lock.js';
 import { el, reader, chapterHref } from './state.js';
 import { renderText, setFont } from './text.js';
 import { renderPdf, goPage, scrollToPage, setFit, setView, zoomStep, resetPdfView } from './pdf.js';
+import { activeView, stepPage } from './pdf.js';
 import { renderArchive, removeArchiveFrame } from './archive.js';
 
 const ELEMENT_IDS = [
   'reader', 'rdClose', 'rdSec', 'rdBook', 'fsMinus', 'fsPlus', 'rdPdf', 'rdExternal', 'tocBtn',
   'rdProgressBar', 'rdProg', 'rdBody', 'rdToc', 'rdKicker', 'rdChTitle', 'rdContent', 'rdNav', 'rdFrame',
   'rdFoot', 'rdFootText', 'rdPdfView', 'rdThumbs', 'rdPages', 'rdPagesInner', 'rdNative', 'rdFloat',
-  'pgPrev', 'pgNext', 'pgInfo', 'zoomOut', 'zoomIn', 'zoomFit', 'viewSwitch', 'viewPages', 'viewPdf',
+  'pgPrev', 'pgNext', 'pgInfo', 'zoomOut', 'zoomIn', 'zoomFit', 'zoomSep', 'viewSwitch', 'viewPages',
+  'viewBook', 'viewPdf', 'rdFlip', 'rdFlipBook', 'rdFlipEnd',
 ]; // prettier-ignore
 
 function localHeader(book) {
@@ -135,12 +137,13 @@ function onKeydown(e) {
       location.replace(chapterHref(reader.book, reader.chapter + 1));
     if (e.key === 'ArrowLeft' && reader.chapter > 0)
       location.replace(chapterHref(reader.book, reader.chapter - 1));
-  } else if (reader.mode === 'pdf' && reader.view === 'pages') {
+  } else if (reader.mode === 'pdf' && activeView() !== 'pdf') {
     const keys = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
     if (keys[e.key]) {
       e.preventDefault();
-      goPage(reader.page + keys[e.key]);
+      stepPage(keys[e.key]);
     }
+    if (activeView() !== 'pages') return;
     if (e.key === '+' || e.key === '=') zoomStep(1);
     if (e.key === '-') zoomStep(-1);
   }
@@ -160,12 +163,13 @@ function bindControls() {
   el.rdNav.addEventListener('click', (e) => {
     if (e.target.closest('[data-rd="back"]')) close();
   });
-  el.pgPrev.addEventListener('click', () => goPage(reader.page - 1));
-  el.pgNext.addEventListener('click', () => goPage(reader.page + 1));
+  el.pgPrev.addEventListener('click', () => stepPage(-1));
+  el.pgNext.addEventListener('click', () => stepPage(1));
   el.zoomOut.addEventListener('click', () => zoomStep(-1));
   el.zoomIn.addEventListener('click', () => zoomStep(1));
   el.zoomFit.addEventListener('click', () => setFit(!reader.fit));
   el.viewPages.addEventListener('click', () => setView('pages'));
+  el.viewBook.addEventListener('click', () => setView('book'));
   el.viewPdf.addEventListener('click', () => setView('pdf'));
   el.rdThumbs.addEventListener('click', (e) => {
     const thumb = e.target.closest('[data-thumb]');

@@ -3,34 +3,49 @@
  *   #/                     главная
  *   #/books?…              каталог (все разделы)
  *   #/genre/<id>?…         раздел
+ *   #/book/local/<id>      страница книги фонда
+ *   #/book/ol/<OL…W>       страница книги Open Library
+ *   #/shelf                моя полка
  *   #/read/local/<id>/<n>  читалка: книга фонда, глава (с 0) или страница (с 1)
  *   #/read/ia/<id>         читалка: полная книга Internet Archive
  *   #/contacts             главная + прокрутка к контактам
+ *
+ * Экраны описаны таблицей VIEWS: новый экран — новая строка и контейнер #view-<имя> в index.html.
+ * Читалка — не экран, а слой поверх текущего экрана.
  */
-import { $ } from './core/dom.js';
+import { $$ } from './core/dom.js';
 import { parseHash } from './core/router.js';
 import { DEFAULT_STATE, normalizeState, stateFromRoute } from './core/url-state.js';
 import { findLocalBook } from './services/local-library.js';
 import { isValidIaId } from './services/open-library/index.js';
-import { closeDetails } from './ui/book-modal.js';
+import { showBook, hideBook } from './views/book/index.js';
 import { showCatalog, hideCatalog } from './views/catalog/index.js';
 import { openLocal, openArchive, hideReader } from './views/reader/index.js';
+import { showShelf } from './views/shelf.js';
 import { scrollToContacts } from './views/contacts.js';
 import { setActiveNav, closeMenu } from './views/layout.js';
 
+const VIEWS = {
+  home: { hide: () => {} },
+  catalog: { hide: hideCatalog },
+  book: { hide: hideBook },
+  shelf: { hide: () => {} },
+};
+
 let currentView = null;
-let hashChangedInApp = false; // был ли хоть один переход внутри сайта (тогда «закрыть читалку» = «назад»)
+let hashChangedInApp = false; // был ли переход внутри сайта (тогда «закрыть читалку» = «назад»)
 let lastMainHash = '#/';
 
 function showView(name) {
   if (currentView === name) return;
+  if (currentView) VIEWS[currentView].hide();
   currentView = name;
-  $('#view-home').hidden = name !== 'home';
-  $('#view-catalog').hidden = name !== 'catalog';
-  if (name !== 'catalog') hideCatalog();
+  $$('main > .view').forEach((node) => {
+    node.hidden = node.id !== `view-${name}`;
+  });
 }
 
-/** Читалка открывается поверх каталога: если зашли сразу по ссылке на книгу, под ней нужен каталог. */
+/** Читалка открывается поверх экрана: если зашли сразу по ссылке на книгу, под ней нужен каталог. */
 function routeReader(parts) {
   if (!currentView) {
     showView('catalog');
@@ -50,27 +65,15 @@ function routeReader(parts) {
   location.replace('#/books'); // неизвестная книга — в каталог, без записи в историю
 }
 
-export function route() {
-  const { parts, params } = parseHash(location.hash);
-  closeMenu();
-  closeDetails({ restoreFocus: false });
+async function routeBook(parts) {
+  showView('book');
+  setActiveNav('books');
+  window.scrollTo(0, 0);
+  const found = await showBook(parts[1], parts[2] || '');
+  if (!found) location.replace('#/books');
+}
 
-  if (parts[0] === 'read') {
-    routeReader(parts);
-    return;
-  }
-
-  hideReader();
-  lastMainHash = location.hash || '#/';
-
-  if (parts[0] === 'books' || parts[0] === 'genre') {
-    showView('catalog');
-    const state = stateFromRoute(parts, params);
-    showCatalog(state);
-    setActiveNav(state.genre || 'books');
-    return;
-  }
-
+function routeHome(parts) {
   const wasHome = currentView === 'home';
   showView('home');
   if (parts[0] === 'contacts') {
@@ -79,6 +82,34 @@ export function route() {
   } else {
     setActiveNav('home');
     if (!wasHome) window.scrollTo(0, 0);
+  }
+}
+
+export function route() {
+  const { parts, params } = parseHash(location.hash);
+  closeMenu();
+
+  if (parts[0] === 'read') {
+    routeReader(parts);
+    return;
+  }
+  hideReader();
+  lastMainHash = location.hash || '#/';
+
+  if (parts[0] === 'books' || parts[0] === 'genre') {
+    showView('catalog');
+    const state = stateFromRoute(parts, params);
+    showCatalog(state);
+    setActiveNav(state.genre || 'books');
+  } else if (parts[0] === 'book' && (parts[1] === 'local' || parts[1] === 'ol')) {
+    routeBook(parts);
+  } else if (parts[0] === 'shelf') {
+    showView('shelf');
+    setActiveNav('shelf');
+    window.scrollTo(0, 0);
+    showShelf();
+  } else {
+    routeHome(parts);
   }
 }
 

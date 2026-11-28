@@ -1,3 +1,7 @@
+import { ICONS } from '../core/icons.js';
+import { escapeHtml as esc } from '../core/html.js';
+import { t } from '../i18n/index.js';
+
 /**
  * Горизонтальная лента (жанры, полки с книгами):
  *  - колесо мыши крутит ленту вбок, пока ей есть куда ехать, потом отдаёт прокрутку странице;
@@ -106,3 +110,7 @@ export function enhanceHScroll(root) {
   if (prev) prev.addEventListener('click', () => step(-1));
   if (next) next.addEventListener('click', () => step(1));
 }
+
+/** Стрелки ленты: подпись для скринридера словами, а не символом «←». */
+export const hsButtons = (dir) =>
+  `<button type="button" class="hs-btn" data-hs="${dir}" aria-label="${esc(t('hs.' + dir))}">${dir === 'prev' ? ICONS.chevL : ICONS.chevR}</button>`;

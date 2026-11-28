@@ -169,3 +169,71 @@
     display: none;
   }
 }
+
+/* Счётчик полки в меню */
+.nav .count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--t-xs);
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Нижние вкладки на телефоне: главные разделы под большим пальцем, шапка остаётся для языка и темы. */
+.tabbar {
+  position: fixed;
+  z-index: 90;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+.tabbar a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--s-2) 0;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+.tabbar a svg {
+  width: 22px;
+  height: 22px;
+}
+.tabbar a.active {
+  color: var(--ink);
+}
+.tab-count {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 8px);
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--accent-fill);
+  color: var(--accent-on);
+  font-size: 0.6875rem;
+  line-height: 16px;
+  text-align: center;
+}
+body {
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+@media (min-width: 1000px) {
+  .tabbar {
+    display: none;
+  }
+  body {
+    padding-bottom: 0;
+  }
+}

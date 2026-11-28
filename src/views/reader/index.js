@@ -8,7 +8,6 @@ import { findByIa } from '../../core/registry.js';
 import { GENRES } from '../../config/catalog.js';
 import { t, L, genreName, onLangChange } from '../../i18n/index.js';
 import { getArchiveLinks } from '../../services/open-library/index.js';
-import { isModalOpen } from '../../ui/book-modal.js';
 import { scrollLock } from '../../ui/scroll-lock.js';
 import { el, reader, chapterHref } from './state.js';
 import { renderText, setFont } from './text.js';
@@ -123,7 +122,7 @@ export function hideReader() {
 }
 
 function onKeydown(e) {
-  if (el.reader.hidden || isModalOpen()) return;
+  if (el.reader.hidden) return;
   if (e.key === 'Escape') {
     e.preventDefault();
     close();

@@ -52,6 +52,7 @@ export const ICONS = {
   close: svg('<path d="M18 6L6 18M6 6l12 12"/>'),
   filter: svg('<path d="M4 6h16M7 12h10M10 18h4"/>'),
   check: svg('<path d="M5 12l5 5L20 7"/>'),
+  bookmark: svg('<path d="M7 4.5h10v15l-5-3.6-5 3.6z"/>'),
   lock: svg('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
   alert: svg(

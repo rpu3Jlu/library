@@ -1,6 +1,7 @@
 /**
- * Значки доступа и кнопки действий книги. Набор кнопок зависит от того, что с книгой реально можно
- * сделать: прочитать на сайте, в Internet Archive, только фрагмент или только посмотреть сведения.
+ * Значок доступа (в подсказках поиска) и кнопки действий на странице книги.
+ * Набор кнопок зависит от того, что с книгой реально можно сделать: прочитать на сайте,
+ * в Internet Archive, открыть фрагмент или только посмотреть сведения в Open Library.
  */
 import { ICONS } from '../core/icons.js';
 import { escapeHtml as esc } from '../core/html.js';
@@ -21,55 +22,35 @@ export function badgeHtml(kind) {
   return `<span class="badge ${b.cls}">${b.icon ? ICONS[b.icon] : ''}${esc(t(b.key))}</span>`;
 }
 
-/** Второй значок книги фонда: «PDF · N стр.» у сканов, «Полная книга» у текстовых. */
-export const formatBadge = (b) =>
-  isPdfBook(b)
-    ? `<span class="badge b-full">${ICONS.download}${esc(t('badge.pdf', { n: b.pageCount }))}</span>`
-    : `<span class="badge b-full">${ICONS.check}${esc(t('badge.full'))}</span>`;
-
-export const badgesFor = (b) =>
-  accessKind(b) === 'local' ? badgeHtml('local') + formatBadge(b) : badgeHtml(accessKind(b));
-
 const externalAttrs = 'target="_blank" rel="noopener noreferrer"';
+const button = (cls, href, attrs, icon, label) =>
+  `<a class="btn ${cls}" href="${esc(href)}" ${attrs}>${icon}<span>${esc(label)}</span></a>`;
 
-/** В карточке места мало — вторичное действие становится иконкой; в окне книги — полноценной кнопкой. */
-function downloadLink(href, inModal, attrs) {
-  const label = esc(t('act.pdf'));
-  return inModal
-    ? `<a class="btn btn-outline" href="${esc(href)}" ${attrs}>${ICONS.download}<span>${label}</span></a>`
-    : `<a class="icon-btn sm" href="${esc(href)}" ${attrs} title="${label}" aria-label="${label}">${ICONS.download}</a>`;
-}
-
-function localActions(b, inModal, size) {
+function localActions(b) {
   const started = progress.get(b.id);
   const label = started && progress.percent(b) < 100 ? t('act.continue') : t('act.read');
+  let html = button('btn-red', readLocalHref(b), '', ICONS.book, label);
   const pdf = localPdf(b);
-  let html = `<a class="btn btn-red${size}" href="${esc(readLocalHref(b))}">${ICONS.book}<span>${esc(label)}</span></a>`;
   if (!pdf) return html;
-  html += downloadLink(pdf, inModal, 'download');
-  if (inModal && isPdfBook(b)) {
-    html += `<a class="btn btn-soft" href="${esc(pdf)}" target="_blank" rel="noopener">${ICONS.external}<span>${esc(t('act.openPdf'))}</span></a>`;
+  html += button('btn-outline', pdf, 'download', ICONS.download, t('act.pdf'));
+  if (isPdfBook(b)) {
+    html += button('btn-ghost', pdf, 'target="_blank" rel="noopener"', ICONS.external, t('act.openPdf'));
   }
   return html;
 }
 
-function fullActions(b, inModal, size) {
-  const read = `<a class="btn btn-red${size}" href="#/read/ia/${encodeURIComponent(firstIa(b))}">${ICONS.book}<span>${esc(t('act.readFree'))}</span></a>`;
-  const links = getArchiveLinks(firstIa(b));
-  return links ? read + downloadLink(links.pdf, inModal, externalAttrs) : read;
+function fullActions(b) {
+  const ia = firstIa(b);
+  const read = button('btn-red', `#/read/ia/${encodeURIComponent(ia)}`, '', ICONS.book, t('act.readFree'));
+  const links = getArchiveLinks(ia);
+  return links ? read + button('btn-outline', links.pdf, externalAttrs, ICONS.download, t('act.pdf')) : read;
 }
 
-export function actionsHtml(b, { inModal = false } = {}) {
+export function actionsHtml(b) {
   const kind = accessKind(b);
-  const size = inModal ? '' : ' btn-sm';
-  if (kind === 'local') return localActions(b, inModal, size);
-  if (kind === 'full') return fullActions(b, inModal, size);
-  const olUrl = esc(getOpenLibraryUrl(b.key));
-  if (kind === 'fragment') {
-    return `<a class="btn btn-outline${size}" href="${olUrl}" ${externalAttrs}><span>${esc(t('act.fragment'))}</span>${ICONS.external}</a>`;
-  }
-  // Электронной версии нет: в карточке ведём в окно со сведениями, в окне — на страницу Open Library.
-  return inModal
-    ? `<a class="btn btn-outline" href="${olUrl}" ${externalAttrs}><span>${esc(t('act.ol'))}</span>${ICONS.external}</a>`
-    : `<button type="button" class="btn btn-soft btn-sm" data-action="details">${ICONS.info}<span>${esc(t('act.details'))}</span></button>`;
+  if (kind === 'local') return localActions(b);
+  if (kind === 'full') return fullActions(b);
+  // Фрагмент и «нет электронной версии» ведут в Open Library: там издания и правила выдачи.
+  const label = t(kind === 'fragment' ? 'act.fragment' : 'act.ol');
+  return button('btn-outline', getOpenLibraryUrl(b.key), externalAttrs, ICONS.external, label);
 }

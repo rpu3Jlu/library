@@ -8,7 +8,7 @@ import { ICONS } from '../../core/icons.js';
 import { escapeHtml as esc } from '../../core/html.js';
 import { formatNumber } from '../../core/format.js';
 import { buildHash, toApiParams, useOl } from '../../core/url-state.js';
-import { enhanceHScroll } from '../../ui/h-scroll.js';
+import { enhanceHScroll, hsButtons } from '../../ui/h-scroll.js';
 import { t, genreName } from '../../i18n/index.js';
 import { searchBooks, isAbortError } from '../../services/open-library/index.js';
 import { bookCard, skeletonCards } from '../../ui/book-card.js';
@@ -16,10 +16,6 @@ import { continueReadingHtml } from '../../ui/continue-reading.js';
 import { setSearchContext } from '../../ui/search-context.js';
 import { stateHtml, alertHtml, errorText } from '../../ui/state-block.js';
 import { el, catalog, searchLocal } from './state.js';
-
-/** Стрелки ленты: подпись для скринридера словами, а не символом «←». */
-export const hsButtons = (dir) =>
-  `<button type="button" class="hs-btn" data-hs="${dir}" aria-label="${esc(t('hs.' + dir))}">${dir === 'prev' ? ICONS.chevL : ICONS.chevR}</button>`;
 
 function shelfHtml(g, s, ol) {
   const local = searchLocal({ ...s, genre: g.id, sub: '' }).books;

@@ -102,3 +102,21 @@ export function getArchiveLinks(iaId) {
 }
 
 export const getOpenLibraryUrl = (key) => (isValidWorkKey(key) ? BASE_URL + key : BASE_URL);
+
+/**
+ * Карточка произведения по ключу — для страницы книги, открытой прямой ссылкой.
+ * Поиск, а не /works/…json: только поиск отдаёт авторов, год, доступность и обложку одним запросом.
+ * Ключ проверен регуляркой, поэтому его можно подставить в q без экранирования.
+ * @returns {Promise<object|null>} нормализованная книга или null, если не нашлась
+ */
+export async function findWork(key, { signal } = {}) {
+  if (!isValidWorkKey(key)) throw new ApiError('badKey');
+  const url = new URL('/search.json', BASE_URL);
+  url.searchParams.set('q', `key:"${key}"`);
+  url.searchParams.set('fields', SEARCH_FIELDS);
+  url.searchParams.set('limit', '1');
+  return cachedRequest(url.toString(), signal || new AbortController().signal, (raw) => {
+    const doc = raw && Array.isArray(raw.docs) ? raw.docs.map(normalizeDoc).find(Boolean) : null;
+    return doc && doc.key === key ? doc : null;
+  });
+}

@@ -1,35 +1,22 @@
-/* Карточка книги, обложка и её заглушка, полки, «Продолжить чтение», скелетоны. */
+/* Карточка книги и объёмная обложка; полки, «Продолжить чтение», скелетоны. */
 .books {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-  gap: var(--s-5) var(--s-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  gap: var(--s-6) var(--s-5);
 }
 .bcard {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--s-3);
   min-width: 0;
 }
 .hs-track .bcard {
-  width: 172px;
+  width: 168px;
 }
 .bcard-cover {
-  position: relative;
   display: block;
   width: 100%;
-  text-align: left;
-}
-.bcard-flag {
-  position: absolute;
-  top: var(--s-2);
-  left: var(--s-2);
-  z-index: 1;
-}
-.bcard-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
-  flex: 1;
+  margin-bottom: var(--s-3);
 }
 .bcard-title {
   font-family: var(--f-ui);
@@ -43,11 +30,17 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
 }
-.bcard-title button:hover {
-  color: var(--accent);
+/* Вся карточка кликабельна: невидимая область кнопки названия растянута на карточку. */
+.bcard-title button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
-.bcard-author {
+.bcard-author,
+.bcard-access {
+  margin-top: 2px;
   color: var(--ink-2);
   font-size: var(--t-sm);
   display: -webkit-box;
@@ -55,28 +48,14 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.bcard-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s-3);
+.bcard-access {
   color: var(--muted);
-  font-size: var(--t-xs);
-}
-.bcard-meta span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-}
-.bcard-meta svg {
-  width: 13px;
-  height: 13px;
-}
-.bcard-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1);
+  font-variant-numeric: tabular-nums;
 }
 .bcard-hit {
+  position: relative; /* над растянутой кнопкой: ссылка на найденную страницу кликается отдельно */
+  z-index: 1;
+  margin-top: var(--s-2);
   font-size: var(--t-xs);
   color: var(--ink-2);
   line-height: 1.45;
@@ -93,6 +72,7 @@
 }
 .bcard-progress {
   height: 3px;
+  margin-top: var(--s-2);
   background: var(--rule);
   border-radius: 2px;
   overflow: hidden;
@@ -102,79 +82,119 @@
   height: 100%;
   background: var(--accent-fill);
 }
-.bcard-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin-top: auto;
-  padding-top: var(--s-2);
-}
 
-/* Обложка: заглушка всегда под картинкой — если картинки нет или она битая, видна заглушка. */
-.cover {
+/*
+ * Объёмная книга. --depth (доля ширины) задаёт толщину, --c — цвет переплёта.
+ * В покое видна только передняя обложка; при наведении книга поворачивается и показывает корешок и обрез.
+ */
+.volume-box {
+  container-type: inline-size;
   position: relative;
-  aspect-ratio: 2 / 3;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  background: var(--cv-x-bg);
+  display: block;
 }
-.cv-ph {
+.volume-box::before {
+  content: '';
+  position: absolute;
+  inset: auto 4% -5px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.28);
+  filter: blur(9px);
+  transition:
+    transform var(--turn) var(--ease-out),
+    opacity var(--turn) var(--ease-out);
+}
+.volume {
+  --d: calc(var(--depth) * 100cqw);
+  --pose: perspective(1800px) rotateX(-6deg) rotateY(-30deg) scale(0.97);
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform var(--turn) var(--ease-out);
+}
+.volume::after {
+  content: '';
   position: absolute;
   inset: 0;
+  border-radius: 2px;
+  background: var(--c);
+  filter: brightness(0.82);
+  transform: translateZ(calc(var(--d) / -2));
+}
+.edge {
+  position: absolute;
+  backface-visibility: hidden;
+}
+.edge-pages {
+  top: 1.1%;
+  bottom: 1.1%;
+  left: calc(98.6% - var(--d) / 2);
+  width: calc(var(--d) - 3px);
+  margin-left: 1.5px;
+  background:
+    linear-gradient(90deg, rgba(24, 24, 22, 0.3), transparent 30%, transparent 82%, rgba(24, 24, 22, 0.14)),
+    repeating-linear-gradient(90deg, rgba(128, 118, 96, 0.24) 0 1px, transparent 1px 3px), #f4f1ea;
+  transform: rotateY(90deg);
+}
+.edge-top {
+  top: calc(1.1% - var(--d) / 2 + 1.5px);
+  right: 1.4%;
+  left: 0;
+  height: calc(var(--d) - 3px);
+  background: repeating-linear-gradient(0deg, rgba(128, 118, 96, 0.2) 0 1px, transparent 1px 3px), #e4e0d8;
+  transform: rotateX(90deg);
+}
+.edge-spine {
+  top: 0;
+  bottom: 0;
+  left: calc(var(--d) / -2);
+  width: var(--d);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.08) 50%, rgba(0, 0, 0, 0.28)), var(--c);
+  backface-visibility: visible;
+  transform: rotateY(-90deg);
+}
+.cover {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--c, var(--cv-x-bg));
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.16),
+    inset -1px 0 0 rgba(0, 0, 0, 0.2);
+  transform: translateZ(calc(var(--d, 0px) / 2));
+}
+/* Тень у корешка: переплёт читается как книга, а не как цветная плашка. */
+.cover::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 0;
+  width: 4.5%;
+  background: rgba(0, 0, 0, 0.14);
+}
+.cv-label {
+  position: absolute;
+  inset: 11cqw 9cqw auto 13cqw;
   display: flex;
   flex-direction: column;
-  gap: var(--s-2);
-  padding: var(--s-3);
-  background: var(--cv-bg, var(--cv-x-bg));
-  color: var(--cv-ink, var(--cv-x-ink));
+  gap: 5cqw;
+  padding: 7cqw 6cqw;
+  border-radius: 1px;
+  background: #efe9dc;
+  color: #26221c;
 }
-.cv-g0,
-.cv-g3 {
-  --cv-bg: var(--cv-0-bg);
-  --cv-ink: var(--cv-0-ink);
-}
-.cv-g1,
-.cv-g4 {
-  --cv-bg: var(--cv-1-bg);
-  --cv-ink: var(--cv-1-ink);
-}
-.cv-g2,
-.cv-g5 {
-  --cv-bg: var(--cv-2-bg);
-  --cv-ink: var(--cv-2-ink);
-}
-.cv-ph-sec {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-  font-size: 0.6875rem;
-  font-weight: 700;
-}
-.cv-ph-sec svg {
-  width: 12px;
-  height: 12px;
-}
-.cv-ph-title {
-  margin-top: auto;
-  font-family: var(--f-head);
-  font-weight: 700;
-  font-size: var(--t-md);
-  line-height: 1.2;
+.cv-title {
+  font: 700 10cqw/1.2 var(--f-head);
+  text-wrap: balance;
   overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 5;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
-.cv-ph-line {
-  width: 24px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.5;
-}
-.cv-ph-author {
-  font-size: 0.6875rem;
+.cv-author {
+  font: 400 max(6cqw, 9px) / 1.25 var(--f-ui);
+  opacity: 0.75;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -182,19 +202,59 @@
 }
 .cv-img {
   position: absolute;
+  z-index: 1;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.cover-real {
   background: #fff;
 }
-.cover-real .cv-img {
-  object-fit: contain;
+:root[data-theme='dark'] .cv-img,
+:root[data-theme='dark'] .cv-label {
+  filter: brightness(0.88);
 }
-.cover-lg .cv-ph-title {
-  font-size: var(--t-lg);
+@media (prefers-reduced-motion: no-preference) {
+  .bcard:focus-within .volume {
+    transform: var(--pose);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bcard:hover {
+    z-index: 2;
+  }
+  .bcard:hover .volume {
+    transform: var(--pose);
+  }
+  .bcard:hover .volume-box::before {
+    opacity: 0.7;
+    transform: translate(9%, 3px) scaleX(0.92);
+  }
+}
+/* Мелкие обложки (подсказки поиска, «Продолжить чтение») плоские: поворот там не виден. */
+.sug-cover .edge,
+.cont-item .edge,
+.sug-cover .volume::after,
+.cont-item .volume::after,
+.sug-cover .volume-box::before,
+.cont-item .volume-box::before {
+  display: none;
+}
+.sug-cover .cover,
+.cont-item .cover {
+  transform: none;
+}
+.sug-cover .cv-label,
+.cont-item .cv-label {
+  inset: 14cqw 10cqw auto 14cqw;
+  padding: 6cqw;
+}
+.sug-cover .cv-author,
+.cont-item .cv-author {
+  display: none;
+}
+/* В окне книги том сразу повёрнут: толщина там — часть сведений о книге. */
+.md-cover .volume {
+  transform: var(--pose);
 }
 
 /* Полки каталога и «Продолжить чтение». */
@@ -265,15 +325,9 @@
 .cont-item:hover {
   border-color: var(--rule-strong);
 }
-.cont-item .cover {
+.cont-item .volume-box {
   width: 48px;
   flex-shrink: 0;
-}
-.cont-item .cv-ph > :not(.cv-ph-title) {
-  display: none;
-}
-.cont-item .cv-ph-title {
-  font-size: 7px;
 }
 .cont-text {
   flex: 1;
@@ -301,19 +355,15 @@
   background: var(--paper-2);
   border-radius: var(--radius-sm);
 }
-.sk-card .cover {
-  border-color: transparent;
+.sk-cover {
+  display: block;
+  aspect-ratio: 2 / 3;
+  margin-bottom: var(--s-3);
 }
 .sk-line {
   display: block;
   height: 12px;
   margin-top: var(--s-2);
-}
-.sk-btn {
-  display: block;
-  width: 90px;
-  height: 32px;
-  margin-top: var(--s-3);
 }
 .w90 {
   width: 90%;
@@ -334,9 +384,4 @@
   .sk {
     animation: pulse 1.4s ease-in-out infinite;
   }
-}
-
-/* В новых поступлениях все книги из фонда — отметка «Фонд института» на каждой обложке ничего не добавляет. */
-#arrivalsTrack .bcard-flag {
-  display: none;
 }

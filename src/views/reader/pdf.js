@@ -52,7 +52,8 @@ function buildPages(b) {
   if (reader.pageObserver) reader.pageObserver.disconnect();
   const pages = Array.from({ length: b.pageCount }, (_, i) => i + 1);
   el.rdPagesInner.innerHTML = pages.map((p) => figureHtml(b, p, b.pageCount)).join('');
-  el.rdThumbs.innerHTML = `<h4>${esc(t('rd.thumbs'))}</h4>` + pages.map((p) => thumbHtml(b, p)).join('');
+  el.rdThumbs.innerHTML =
+    `<h2 class="rd-side-h">${esc(t('rd.thumbs'))}</h2>` + pages.map((p) => thumbHtml(b, p)).join('');
   observePages();
 }
 

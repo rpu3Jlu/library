@@ -42,15 +42,18 @@
 }
 .seg {
   display: flex;
+  gap: 2px;
+  padding: 2px; /* кнопки не прилипают к рамке переключателя */
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
 .seg button {
+  border-radius: 4px;
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
-  height: 36px;
+  height: 32px;
   padding: 0 var(--s-3);
   font-size: var(--t-sm);
   color: var(--ink-2);
@@ -100,7 +103,7 @@
   overflow-y: auto;
   box-shadow: var(--shadow-2);
 }
-.rd-toc h4 {
+.rd-side-h {
   font-family: var(--f-ui);
   font-size: var(--t-sm);
   color: var(--muted);
@@ -217,7 +220,7 @@
   border-right: 1px solid var(--rule);
   background: var(--paper-2);
 }
-.rd-thumbs h4 {
+.rd-thumbs .rd-side-h {
   font-family: var(--f-ui);
   font-size: var(--t-sm);
   color: var(--muted);

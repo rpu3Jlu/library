@@ -1,223 +1,160 @@
-/* ---------- Поисковая строка с подсказками ---------- */
+/* Строка поиска с выпадающими подсказками — одна и та же на главной и в каталоге. */
 .sbox {
   position: relative;
   width: 100%;
+  max-width: 760px;
 }
 .sbox-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4);
   background: var(--surface);
-  color: var(--text);
-  border: 2px solid transparent;
-  border-radius: 18px;
-  padding: 5px 5px 5px 14px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
 }
 .sbox-row:focus-within {
-  border-color: var(--red);
-  box-shadow:
-    0 0 0 5px rgba(255, 255, 255, 0.22),
-    0 20px 50px rgba(0, 0, 0, 0.25);
+  border-color: var(--ink-2);
+  box-shadow: 0 0 0 1px var(--ink-2);
 }
 .sbox-ico {
-  width: 22px;
-  height: 22px;
-  color: var(--red);
+  display: grid;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.sbox-ico svg {
+  width: 100%;
+  height: 100%;
 }
 .sbox-input {
   flex: 1;
   min-width: 0;
+  height: 48px;
   border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: 1rem;
-  padding: 13px 4px;
-  color: var(--text);
+  background: none;
+  font-size: var(--t-md);
+  outline: none;
 }
 .sbox-input::placeholder {
   color: var(--muted);
-  opacity: 0.9;
 }
-.sbox-input::-webkit-search-decoration {
-  -webkit-appearance: none;
-}
-.sbox-spin {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  border-top-color: var(--red);
-  animation: spin 0.7s linear infinite;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.sbox.loading .sbox-spin {
-  opacity: 1;
+.sbox-input::-webkit-search-cancel-button {
+  cursor: pointer;
 }
 .sbox-btn {
-  background: var(--red);
-  color: #fff;
-  font-weight: 600;
-  padding: 13px 18px;
-  border-radius: 13px;
-  transition: background-color 0.2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  height: 44px;
+  padding: 0 var(--s-5);
+  border-radius: var(--radius-sm);
+  background: var(--accent-fill);
+  color: var(--accent-on);
+  font-weight: 700;
+  flex-shrink: 0;
 }
-.sbox-btn svg {
+.sbox-btn:hover {
+  background: color-mix(in srgb, var(--accent-fill) 86%, #000);
+}
+.sbox-spin {
+  display: none;
   width: 18px;
   height: 18px;
+  border: 2px solid var(--rule);
+  border-top-color: var(--ink-2);
+  border-radius: 50%;
 }
-.sbox-btn span {
-  display: none;
+.sbox.loading .sbox-spin {
+  display: block;
+  animation: spin 0.8s linear infinite;
 }
-@media (hover: hover) {
-  .sbox-btn:hover {
-    background: var(--red-dark);
-  }
-}
-@media (min-width: 640px) {
-  .sbox-btn span {
-    display: inline;
-  }
-  .sbox-btn svg {
-    display: none;
-  }
-  .sbox-btn {
-    padding: 13px 26px;
-  }
-}
-@media (min-width: 900px) {
-  .sbox-row {
-    padding: 7px 7px 7px 24px;
-    border-radius: 22px;
-  }
-  .sbox-ico {
-    width: 24px;
-    height: 24px;
-  }
-  .sbox-input {
-    font-size: 1.12rem;
-    padding: 17px 8px;
-  }
-  .sbox-btn {
-    padding: 17px 44px;
-    font-size: 1.05rem;
-    border-radius: 16px;
-  }
-}
+
+/* Список подсказок поверх страницы: родители не обрезают его (см. .hero, .cat-hero). */
 .sbox-pop {
   position: absolute;
+  top: calc(100% + var(--s-1));
   left: 0;
   right: 0;
-  top: calc(100% + 10px);
-  z-index: 40;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: var(--shadow-lg);
-  max-height: min(480px, 62vh);
+  z-index: 50;
+  max-height: min(70vh, 520px);
   overflow-y: auto;
-  overscroll-behavior: contain;
-  animation: popIn 0.16s ease;
-}
-.sug-group {
-  padding: 12px 16px 6px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  padding: var(--s-1);
 }
 .sug {
   display: flex;
-  gap: 12px;
   align-items: center;
-  padding: 9px 16px;
+  gap: var(--s-3);
+  padding: var(--s-2);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
+.sug:hover,
 .sug[aria-selected='true'] {
-  background: var(--red-soft);
-}
-@media (hover: hover) {
-  .sug:hover {
-    background: var(--bg-alt);
-  }
-  .sug[aria-selected='true']:hover {
-    background: var(--red-soft);
-  }
+  background: var(--paper-2);
 }
 .sug-cover {
-  width: 38px;
+  width: 36px;
   flex-shrink: 0;
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
-.sug-cover .cv-ph {
-  padding: 4px;
+.sug-cover .cover {
+  border-radius: 3px;
 }
-.sug-cover .cv-ph > * {
+.sug-cover .cv-ph > :not(.cv-ph-title) {
   display: none;
 }
+.sug-cover .cv-ph-title {
+  font-size: 5px;
+}
 .sug-txt {
-  min-width: 0;
   flex: 1;
+  min-width: 0;
 }
-.sug-txt b {
-  display: block;
-  font-weight: 600;
-  font-size: 0.95rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.sug-txt b,
 .sug-txt small {
   display: block;
-  color: var(--muted);
-  font-size: 0.82rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.sug-txt b {
+  font-weight: 700;
+}
+.sug-txt small {
+  color: var(--muted);
+  font-size: var(--t-xs);
 }
 .sug .badge {
   flex-shrink: 0;
 }
 .sug-hint {
-  padding: 16px;
-  color: var(--muted);
-  font-size: 0.92rem;
   display: flex;
-  gap: 10px;
   align-items: center;
-}
-.sug-hint svg {
-  width: 18px;
-  height: 18px;
-  color: var(--red);
+  gap: var(--s-2);
+  padding: var(--s-3);
+  color: var(--ink-2);
 }
 .sug-all {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 13px 16px;
-  border-top: 1px solid var(--border);
-  font-weight: 600;
-  color: var(--red);
+  margin-top: var(--s-1);
+  padding: var(--s-3);
+  border-top: 1px solid var(--rule);
+  color: var(--accent);
+  font-weight: 700;
 }
-.sug-all svg {
-  width: 18px;
-  height: 18px;
+.sug-all:hover {
+  background: var(--paper-2);
 }
-@media (hover: hover) {
-  .sug-all:hover {
-    background: var(--red-soft);
+
+@media (max-width: 479px) {
+  .sug .badge {
+    display: none;
+  }
+  .sbox-btn {
+    padding: 0 var(--s-4);
   }
 }

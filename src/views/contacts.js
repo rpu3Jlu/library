@@ -1,5 +1,7 @@
-/** Контакты внизу каждой страницы: вкладки городов, карта и плавный переход к блоку из меню. */
+/** Контакты внизу каждой страницы: адреса, ссылки на карты и плавный переход к блоку из меню. */
 import { $, $$ } from '../core/dom.js';
+import { escapeHtml as esc } from '../core/html.js';
+import { t, onLangChange } from '../i18n/index.js';
 
 const MAPS = {
   spb: 'Санкт-Петербург, Университетская набережная, 7-9',
@@ -7,15 +9,17 @@ const MAPS = {
 };
 const SETTLE_MS = 4000;
 
-export function setContactsTab(tab) {
-  $$('.tabs [role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-  $$('[data-panel]').forEach((p) => {
-    p.hidden = p.dataset.panel !== tab;
+/**
+ * Ссылки на карты вместо встроенной карты: iframe Google Maps весит мегабайты и тянет сторонние
+ * скрипты на каждую страницу сайта, а адрес нужен немногим.
+ */
+function renderMapLinks() {
+  $$('[data-map]').forEach((node) => {
+    const q = encodeURIComponent(MAPS[node.dataset.map]);
+    node.innerHTML =
+      `<a class="btn btn-outline btn-sm" href="https://yandex.ru/maps/?text=${q}" target="_blank" rel="noopener noreferrer">${esc(t('map.y'))}</a>` +
+      `<a class="btn btn-outline btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=${q}" target="_blank" rel="noopener noreferrer">${esc(t('map.g'))}</a>`;
   });
-  const q = encodeURIComponent(MAPS[tab]);
-  $('#mapFrame').src = `https://maps.google.com/maps?q=${q}&z=16&output=embed`;
-  $('#gmapLink').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
-  $('#ymapLink').href = `https://yandex.ru/maps/?text=${q}`;
 }
 
 let watch = null;
@@ -54,6 +58,6 @@ export function scrollToContacts() {
 }
 
 export function initContacts() {
-  $$('.tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setContactsTab(b.dataset.tab)));
-  setContactsTab('spb');
+  renderMapLinks();
+  onLangChange(renderMapLinks);
 }

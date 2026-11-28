@@ -1,5 +1,5 @@
 /** Точка входа: загрузка фонда, индекс поиска, инициализация частей страницы и роутер. */
-import { $, $$ } from './core/dom.js';
+import { $ } from './core/dom.js';
 import { GENRES } from './config/catalog.js';
 import { applyStatic, dictionaries, onLangChange } from './i18n/index.js';
 import { initLocalLibrary, loadFulltext } from './services/local-library.js';
@@ -7,7 +7,6 @@ import { searchEngine } from './services/search/engine.js';
 import { initBookModal } from './ui/book-modal.js';
 import { watchBrokenCovers } from './ui/cover.js';
 import { enhanceHScroll } from './ui/h-scroll.js';
-import { observeReveal } from './ui/reveal.js';
 import { initCatalog } from './views/catalog/index.js';
 import { initContacts, scrollToContacts } from './views/contacts.js';
 import { renderHome, initHeroSearch } from './views/home.js';
@@ -28,18 +27,6 @@ function describeBook(b) {
   return subjects.concat(genreWords, typeWords).join(' ');
 }
 
-/** Внешние фото могут не загрузиться — вместо битой картинки остаётся аккуратная заглушка. */
-function watchPhotos() {
-  $$('[data-photo]').forEach((img) => {
-    const fail = () => img.closest('figure').classList.add('ph-failed');
-    img.addEventListener('error', fail);
-    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) fail();
-  });
-  const hero = $('#heroImg');
-  if (hero) hero.addEventListener('error', () => hero.remove());
-  $$('.ph img').forEach((img) => img.addEventListener('error', () => img.remove()));
-}
-
 function init() {
   const books = initLocalLibrary();
   searchEngine.build(books, loadFulltext(), describeBook);
@@ -56,9 +43,7 @@ function init() {
   initCatalog();
   initHeroSearch();
   initContacts();
-  enhanceHScroll($('#genreCarousel'));
   enhanceHScroll($('#arrivalsScroller'));
-  watchPhotos();
   onLangChange(() => {
     syncLangButtons();
     renderNav();
@@ -66,7 +51,6 @@ function init() {
     fillIcons();
   });
   startRouter();
-  observeReveal();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

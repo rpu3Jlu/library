@@ -9,6 +9,8 @@ import { localSearch } from '../services/search/local-search.js';
 import { searchEngine } from '../services/search/engine.js';
 import { searchBooks, isAbortError } from '../services/open-library/index.js';
 import { bookCard } from '../ui/book-card.js';
+import { bookHref, bookTitle } from '../ui/book-view.js';
+import { coverHtml } from '../ui/cover.js';
 import { continueReadingHtml } from '../ui/continue-reading.js';
 import { createSearchBox } from '../ui/search-box.js';
 import { setSearchContext } from '../ui/search-context.js';
@@ -55,8 +57,30 @@ function renderContinue() {
   host.innerHTML = html ? `<div class="container">${html}</div>` : '';
 }
 
+const SHOWCASE_SIZE = 3;
+// Витрина подобрана вручную: у этих изданий тёмные, узнаваемые обложки, на светлом фоне они читаются.
+// Если какой-то книги в фонде нет, место занимает следующее новое поступление.
+const SHOWCASE_IDS = ['morskoe-pravo-2022-4', 'insurance-chernova-t1', 'philosophy-of-law'];
+
+function showcaseBooks(fallback) {
+  const picked = SHOWCASE_IDS.map((id) => localBooks().find((b) => b.id === id)).filter(Boolean);
+  const rest = fallback.filter((b) => !picked.includes(b));
+  return picked.concat(rest).slice(0, SHOWCASE_SIZE);
+}
+
+/** Витрина первого экрана: три книги стоят веером и ведут на свои страницы. */
+function renderShowcase(books) {
+  $('#heroShelf').innerHTML = showcaseBooks(books)
+    .map(
+      (b, i) =>
+        `<li style="--i:${i}"><a href="${esc(bookHref(b))}" aria-label="${esc(bookTitle(b))}">${coverHtml(b)}</a></li>`,
+    )
+    .join('');
+}
+
 export function renderHome() {
   renderContinue();
+  renderShowcase(arrivals());
   $('#genreList').innerHTML = GENRES.map(sectionHtml).join('');
   $('#arrivalsTrack').innerHTML = arrivals()
     .map((b) => bookCard(b))

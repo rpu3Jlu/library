@@ -4,14 +4,82 @@
   border-bottom: 1px solid var(--rule);
 }
 .hero-in {
+  display: grid;
+  gap: var(--s-6);
+  align-items: center;
+}
+.hero-copy {
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
+  min-width: 0;
+}
+.hero-copy > * {
+  animation: rise 520ms var(--ease-out) both;
+}
+.hero-copy > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.hero-copy > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.hero-copy > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+/* Витрина: три книги веером. Каждая стоит под своим углом и появляется с задержкой. */
+.hero-shelf {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hero-shelf li {
+  --tilt: calc((var(--i) - 1) * 7deg);
+  width: 34%;
+  margin-left: -6%;
+  transform: rotate(var(--tilt)) translateY(var(--lift, 0px));
+  animation: book-in 700ms var(--ease-out) both;
+  animation-delay: calc(200ms + var(--i) * 110ms);
+  transition: transform var(--turn) var(--ease-out);
+}
+.hero-shelf li:first-child,
+.hero-shelf li:last-child {
+  --lift: 14px;
+}
+.hero-shelf li:first-child {
+  margin-left: 0;
+}
+.hero-shelf li:nth-child(2) {
+  z-index: 1;
+}
+.hero-shelf a {
+  display: block;
+}
+@media (hover: hover) {
+  .hero-shelf li:hover {
+    z-index: 2;
+    transform: rotate(0deg) translateY(-10px);
+  }
+  .hero-shelf li:hover .volume {
+    transform: var(--pose);
+  }
+}
+@media (min-width: 900px) {
+  .hero-in {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .hero-shelf {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding: var(--s-5) var(--s-4) 0;
+  }
 }
 .hero h1 {
   font-size: var(--t-display);
   letter-spacing: -0.01em;
-  max-width: 18ch;
+  max-width: 14ch;
 }
 .hero-sub {
   max-width: 60ch;

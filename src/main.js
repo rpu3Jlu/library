@@ -5,6 +5,7 @@ import { applyStatic, dictionaries, onLangChange } from './i18n/index.js';
 import { initLocalLibrary, loadFulltext } from './services/local-library.js';
 import { searchEngine } from './services/search/engine.js';
 import { watchBrokenCovers } from './ui/cover.js';
+import { watchCardCovers } from './ui/motion.js';
 import { enhanceHScroll } from './ui/h-scroll.js';
 import { initCatalog } from './views/catalog/index.js';
 import { initContacts, scrollToContacts } from './views/contacts.js';
@@ -43,6 +44,7 @@ function init() {
   initShelf();
   shelf.onChange(syncShelfCount);
   watchBrokenCovers();
+  watchCardCovers();
   initReader();
   initCatalog();
   initHeroSearch();

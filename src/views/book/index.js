@@ -12,6 +12,7 @@ import { findLocalBook, localBooks } from '../../services/local-library.js';
 import { findWork, getBookDetails, isAbortError, searchBooks } from '../../services/open-library/index.js';
 import { bookCard, skeletonCards } from '../../ui/book-card.js';
 import { enhanceHScroll, hsButtons } from '../../ui/h-scroll.js';
+import { nameCover } from '../../ui/motion.js';
 import { stateHtml, errorText } from '../../ui/state-block.js';
 import { bookPageHtml } from './content.js';
 
@@ -30,9 +31,13 @@ function render({ focus = false } = {}) {
     toggle.hidden = false;
     toggle.textContent = t('md.more');
   }
+  nameCover($('.bp-cover .volume-box', page.root));
   if (focus) $('#bpTitle', page.root).focus({ preventScroll: true });
   renderSimilar();
 }
+
+/** uid книги на странице — чтобы при возврате обложка «вернулась» в свою карточку. */
+export const currentBookUid = () => (page.book ? page.book.uid : null);
 
 /** Описание книги Open Library — отдельный запрос; страница показывается сразу, текст догружается. */
 async function loadDetails() {

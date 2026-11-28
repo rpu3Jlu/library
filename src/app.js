@@ -18,7 +18,8 @@ import { parseHash } from './core/router.js';
 import { DEFAULT_STATE, normalizeState, stateFromRoute } from './core/url-state.js';
 import { findLocalBook } from './services/local-library.js';
 import { isValidIaId } from './services/open-library/index.js';
-import { showBook, hideBook } from './views/book/index.js';
+import { showBook, hideBook, currentBookUid } from './views/book/index.js';
+import { nameCover, withViewTransition } from './ui/motion.js';
 import { showCatalog, hideCatalog } from './views/catalog/index.js';
 import { openLocal, openArchive, hideReader } from './views/reader/index.js';
 import { showShelf } from './views/shelf.js';
@@ -38,11 +39,19 @@ let lastMainHash = '#/';
 
 function showView(name) {
   if (currentView === name) return;
+  const leavingBook = currentView === 'book' ? currentBookUid() : null;
   if (currentView) VIEWS[currentView].hide();
   currentView = name;
   $$('main > .view').forEach((node) => {
     node.hidden = node.id !== `view-${name}`;
   });
+  // Со страницы книги обратно в список: обложка «возвращается» в свою карточку, если она на экране.
+  if (leavingBook) {
+    const card = document.querySelector(
+      `#view-${name} .bcard[data-uid="${CSS.escape(leavingBook)}"] .volume-box`,
+    );
+    nameCover(card);
+  }
 }
 
 /** Читалка открывается поверх экрана: если зашли сразу по ссылке на книгу, под ней нужен каталог. */
@@ -65,12 +74,13 @@ function routeReader(parts) {
   location.replace('#/books'); // неизвестная книга — в каталог, без записи в историю
 }
 
-async function routeBook(parts) {
+function routeBook(parts) {
   showView('book');
   setActiveNav('books');
   window.scrollTo(0, 0);
-  const found = await showBook(parts[1], parts[2] || '');
-  if (!found) location.replace('#/books');
+  return showBook(parts[1], parts[2] || '').then((found) => {
+    if (!found) location.replace('#/books');
+  });
 }
 
 function routeHome(parts) {
@@ -102,7 +112,7 @@ export function route() {
     showCatalog(state);
     setActiveNav(state.genre || 'books');
   } else if (parts[0] === 'book' && (parts[1] === 'local' || parts[1] === 'ol')) {
-    routeBook(parts);
+    return routeBook(parts); // промис: переход экрана ждёт, пока страница книги нарисуется
   } else if (parts[0] === 'shelf') {
     showView('shelf');
     setActiveNav('shelf');
@@ -116,7 +126,7 @@ export function route() {
 export function startRouter() {
   window.addEventListener('hashchange', () => {
     hashChangedInApp = true;
-    route();
+    withViewTransition(route);
   });
   route();
 }

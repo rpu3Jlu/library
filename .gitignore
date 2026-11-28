@@ -1,0 +1,19 @@
+# Зависимости и кэши инструментов
+node_modules/
+.npm/
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Отчёты тестов
+coverage/
+playwright-report/
+test-results/
+
+# Локальные настройки
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log

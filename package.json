@@ -1,0 +1,32 @@
+{
+  "name": "spbu-e-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Электронная библиотека: фонд института и Open Library",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --watch",
+    "serve": "npx --yes serve -l 8080 .",
+    "lint": "eslint . && prettier --check --no-error-on-unmatched-pattern \"src/**/*.{js,css,json}\" \"tests/**/*.js\" \"tools/*.mjs\"",
+    "format": "prettier --write --no-error-on-unmatched-pattern \"src/**/*.{js,css,json}\" \"tests/**/*.js\" \"tools/*.mjs\"",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "check:bundle": "node tools/build.mjs && git diff --exit-code -- assets"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
+    "vitest": "^5.1.2"
+  }
+}

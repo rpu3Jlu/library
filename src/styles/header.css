@@ -89,13 +89,16 @@
 }
 .lang {
   display: flex;
+  gap: 2px;
+  padding: 2px; /* кнопки не прилипают к рамке переключателя */
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
 .lang button {
+  border-radius: 4px;
   min-width: 38px;
-  height: 34px;
+  height: 30px;
   font-size: var(--t-xs);
   font-weight: 700;
   color: var(--muted);

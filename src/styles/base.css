@@ -53,9 +53,14 @@ h4 {
   margin: 0;
   overflow-wrap: anywhere;
 }
-p {
+p,
+dd {
   margin: 0;
   text-wrap: pretty; /* без одиноких слов на последней строке абзаца */
+}
+/* Размер подписей задают блоки; браузерное уменьшение <small> делало номера страниц мельче 11px. */
+small {
+  font-size: inherit;
 }
 mark {
   background: var(--accent-soft);

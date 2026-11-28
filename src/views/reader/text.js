@@ -39,7 +39,7 @@ function tocHtml(b, current) {
     const aria = i === current ? ' aria-current="page"' : '';
     return `<a href="${chapterHref(b, i)}" class="${cls}"${aria}><i>${isDone ? '✓' : i + 1}</i><span>${esc(L(c.title))}</span></a>`;
   });
-  return `<h4>${esc(t('rd.toc'))}</h4>` + items.join('');
+  return `<h2 class="rd-side-h">${esc(t('rd.toc'))}</h2>` + items.join('');
 }
 
 function navHtml(b, ch) {

@@ -15,19 +15,10 @@
   <link rel="preconnect" href="https://openlibrary.org" crossorigin>
   <link rel="preconnect" href="https://covers.openlibrary.org">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="js/theme-init.js"></script>
-  <script src="data/local-books.js" defer></script>
-  <script src="data/search-index.js" defer></script>
-  <script src="js/config.js" defer></script>
-  <script src="js/utils.js" defer></script>
-  <script src="js/i18n.js" defer></script>
-  <script src="js/api.js" defer></script>
-  <script src="js/search-engine.js" defer></script>
-  <script src="js/components.js" defer></script>
-  <script src="js/reader.js" defer></script>
-  <script src="js/search.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <link rel="stylesheet" href="assets/app.css">
+  <!-- Собирается из src/ командой npm run build (см. README) -->
+  <script src="assets/theme-init.js"></script>
+  <script src="assets/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Перейти к содержимому</a>
@@ -40,7 +31,7 @@
       <span class="logo-mark"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 5.5C3 4.7 3.7 4 4.5 4H10c1.1 0 2 .9 2 2v14c0-.8-.7-1.5-1.5-1.5H3zM21 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-.8.7-1.5 1.5-1.5H21z"/></svg></span>
       <span class="logo-txt"><b>СПбГУ</b><small data-i18n="logo.sub">Электронная библиотека</small></span>
     </a>
-    <!-- Пункты меню строятся из js/config.js (жанры) в app.js -->
+    <!-- Пункты меню строятся из src/config/catalog.js -->
     <nav class="nav" id="nav" aria-label="Main"></nav>
     <div class="hdr-tools">
       <div class="lang" role="group" data-i18n-aria="lang.group" aria-label="Язык сайта">

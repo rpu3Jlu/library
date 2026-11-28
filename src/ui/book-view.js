@@ -1,0 +1,54 @@
+/**
+ * Книги фонда и книги Open Library устроены по-разному. Эти функции дают единый взгляд на книгу,
+ * чтобы карточки, окно и читалка не ветвились по источнику в каждом шаблоне.
+ */
+import { GENRES } from '../config/catalog.js';
+import { t, L, getLang } from '../i18n/index.js';
+import { progress } from '../core/progress.js';
+
+export const isPdfBook = (b) => b.source === 'local' && b.format === 'pdf';
+export const bookTitle = (b) => (b.source === 'local' ? L(b.title) : b.title);
+export const bookAuthors = (b) =>
+  (b.source === 'local' ? L(b.author) : b.authors.join(', ')) || t('meta.noAuthor');
+export const firstIa = (b) => (b.ia && b.ia[0]) || null;
+
+/** Что можно сделать с книгой: local — читать на сайте, full — читать в Internet Archive и т. д. */
+export function accessKind(b) {
+  if (b.source === 'local') return 'local';
+  if (b.access === 'public' && firstIa(b)) return 'full';
+  if (b.access === 'borrowable' || b.access === 'printdisabled') return 'fragment';
+  return 'none';
+}
+
+/** Номер раздела для цвета заглушки обложки: по полю genre, по разделу страницы или по темам книги. */
+export function genreIndex(b, hintGenreId) {
+  const byId = (id) => GENRES.findIndex((g) => g.id === id);
+  if (b.source === 'local') return byId(b.genre);
+  if (hintGenreId) {
+    const i = byId(hintGenreId);
+    if (i !== -1) return i;
+  }
+  const subjects = (b.subjects || []).map((s) => s.toLowerCase());
+  return GENRES.findIndex((g) => [g.subject].concat(g.subs).some((s) => subjects.includes(s)));
+}
+
+/** У текстовых книг PDF свой на каждом языке интерфейса, у сканов — один файл. */
+export function localPdf(b) {
+  if (!b.pdf) return null;
+  return typeof b.pdf === 'string' ? b.pdf : b.pdf[getLang()] || b.pdf.ru;
+}
+
+/** Ссылка в читалку; без явной позиции открываем там, где читатель остановился. */
+export function readLocalHref(b, at) {
+  const saved = progress.get(b.id);
+  const start = b.format === 'pdf' ? 1 : 0;
+  const pos = at !== undefined ? at : saved ? saved.last : start;
+  return `#/read/local/${encodeURIComponent(b.id)}/${pos}`;
+}
+
+export const pageImage = (b, n) =>
+  b.pageImages ? b.pageImages[n - 1] : b.pagesDir ? `${b.pagesDir}/${n}.jpg` : null;
+export const hasPageImages = (b) => Boolean(b.pageImages || b.pagesDir);
+export const hitLabel = (b, n) => t(b.format === 'pdf' ? 'hit.page' : 'hit.chapter', { n });
+/** Поиск нумерует главы с 1, а адрес читалки — с 0. */
+export const hitPos = (b, n) => (b.format === 'pdf' ? n : n - 1);

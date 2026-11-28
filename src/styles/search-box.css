@@ -98,15 +98,6 @@
   width: 36px;
   flex-shrink: 0;
 }
-.sug-cover .cover {
-  border-radius: 3px;
-}
-.sug-cover .cv-ph > :not(.cv-ph-title) {
-  display: none;
-}
-.sug-cover .cv-ph-title {
-  font-size: 5px;
-}
 .sug-txt {
   flex: 1;
   min-width: 0;

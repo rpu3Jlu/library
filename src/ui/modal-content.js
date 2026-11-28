@@ -151,7 +151,7 @@ export function modalHtml(b, { hint = '', details = null } = {}) {
       ? `<p class="md-source">${ICONS.info}<a href="${esc(getOpenLibraryUrl(b.key))}" target="_blank" rel="noopener noreferrer">${esc(t('md.source'))}</a></p>`
       : '';
   return `<div class="md-grid">
-      <div class="md-cover">${coverHtml(b, { size: 'L', hint, large: true })}</div>
+      <div class="md-cover">${coverHtml(b, { size: 'L', hint })}</div>
       <div>
         <div class="md-badges">${badgesFor(b)}</div>
         <h2 class="md-title" id="mdTitle">${esc(view.bookTitle(b))}</h2>

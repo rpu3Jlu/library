@@ -5,7 +5,8 @@
   читаются прямо на сайте, есть **полнотекстовый поиск**, работает без интернета;
 - **Open Library**: бесплатный API без ключа, полные книги открываются через Internet Archive.
 
-Без сборки и без сервера, только HTML, CSS и JavaScript.
+Статический сайт: HTML, CSS и JavaScript. Исходники — ES-модули в `src/`, собранный бандл лежит в `assets/`,
+поэтому сайт открывается двойным кликом и работает на любом статическом хостинге без шага сборки.
 
 ## Разделы фонда
 | Раздел | Книги |
@@ -26,51 +27,63 @@
 - Поиск по фонду мгновенный и работает без интернета (источник «Фонд института»).
 
 ## Как запустить
-- **Быстро:** откройте `index.html` двойным кликом. Всё работает, включая фонд института.
-- **Как на хостинге (рекомендуется):** запустите локальный сервер в папке проекта
-  - `npx serve .` (нужен Node.js), или
-  - `python -m http.server 8000` → http://localhost:8000, или
-  - расширение **Live Server** в VS Code.
+- **Просто посмотреть:** откройте `index.html` двойным кликом — бандл уже собран.
+- **Локальный сервер (как на хостинге):** `npm run serve` → http://localhost:8080
 - **Публикация:** загрузите папку целиком на GitHub Pages, Netlify или любой статический хостинг.
+
+## Разработка
+Нужен Node.js 20+.
+```
+npm install          # зависимости разработки
+npm run dev          # пересобирать assets/ при каждом изменении в src/
+npm run build        # собрать assets/ один раз (перед коммитом)
+npm test             # unit-тесты (Vitest)
+npm run test:coverage
+npm run lint         # ESLint + Prettier
+npm run format       # автоформатирование
+```
+CI (GitHub Actions) на каждый PR гоняет линтер, тесты и проверяет, что `assets/` собран из текущих `src/`.
+Если CI пишет, что бандл устарел, — выполните `npm run build` и закоммитьте `assets/`.
 
 ## Структура
 ```
-index.html            разметка всех страниц
-css/styles.css        стили (mobile-first, светлая и тёмная тема)
-js/theme-init.js      тема до отрисовки страницы
-js/config.js          ЖАНРЫ и ЯЗЫКИ — одна строка = один жанр / язык
-js/utils.js           экранирование HTML, debounce, иконки, горизонтальные ленты
-js/i18n.js            переводы RU / UZ
-js/api.js             Open Library: searchBooks, getBookDetails, getCoverUrl (+ кэш, очередь, таймаут)
-js/search-engine.js   полнотекстовый поиск по фонду (индекс, транслитерация, опечатки, фрагменты)
-js/components.js      карточки книг, обложки, скелетоны, окно «Подробнее»
-js/search.js          строка поиска с подсказками, каталог, фильтры, полки
-js/reader.js          читалка: главы, PDF (страницы + оригинальный файл), Internet Archive
-js/app.js             маршруты, главная, меню, контакты
-data/local-books.js   фонд института (описания книг)
-data/search-index.js  распознанный текст страниц PDF — для поиска
-books/pdf/            PDF фонда (оригиналы)
-books/pages/<id>/     страницы PDF картинками — для просмотра на любом устройстве
-books/covers/         обложки
-books/*.ru.pdf, *.uz.pdf   PDF учебных текстов
-tools/build_library.py     добавление PDF-книг (страницы, обложка, OCR, данные)
-tools/catalog.json         описания PDF-книг (источник для build_library.py)
+index.html                  разметка всех страниц
+assets/                     собранные app.js, app.css, theme-init.js (генерируются, руками не правятся)
+src/
+  main.js                   точка входа: загрузка фонда, индекс поиска, инициализация
+  app.js                    роутер (#/, #/books, #/genre/<id>, #/read/…)
+  config/catalog.js         разделы, языки, типы изданий, настройки
+  core/                     чистые функции без DOM: адрес ↔ состояние, хранилище, прогресс, экранирование
+  i18n/                     переводы: index.js + ru.json, uz.json
+  services/open-library/    Open Library: запросы, кэш, очередь 1 запрос/с, нормализация ответов
+  services/search/          полнотекстовый поиск по фонду (транслит, основы слов, опечатки)
+  services/local-library.js фонд института
+  ui/                       карточка книги, обложка, окно «Подробнее», строка поиска, ленты
+  views/                    главная, каталог (сетка и полки), читалка (текст, PDF, Internet Archive), контакты
+  styles/                   стили по блокам, index.css собирает их в нужном порядке
+  data/local-books.json     описания книг фонда
+  data/search-index.json    распознанный текст страниц PDF — для поиска
+tests/unit/                 unit-тесты
+tools/build.mjs             сборка src/ → assets/ (esbuild)
+tools/build_library.py      добавление PDF-книг (страницы, обложка, OCR, данные)
+tools/catalog.json          описания PDF-книг (источник для build_library.py)
+books/                      PDF, картинки страниц и обложки
 ```
 
 ## Как добавить жанр
-Одна строка в `js/config.js`, массив `GENRES`:
+Одна запись в `src/config/catalog.js`, массив `GENRES`:
 ```js
 { id: 'medicine', subject: 'medicine', ru: 'Медицина', uz: 'Tibbiyot', icon: 'heart', subs: ['anatomy', 'pharmacology'] },
 ```
 Жанр сам появится в меню, ленте жанров на главной, каталоге, полках и подвале.
-По желанию добавьте в `js/i18n.js`:
+По желанию добавьте в `src/i18n/ru.json` и `uz.json`:
 - описание: `'genre.medicine.desc'`;
 - переводы подкатегорий: `'subj.anatomy': 'Анатомия'` (без перевода подкатегория выводится как есть, на английском).
 
 `subject` — это тема Open Library. Проверить, сколько по ней книг: https://openlibrary.org/subjects/medicine
 
 ## Как добавить язык фильтра
-Одна строка в `js/config.js`, массив `LANGUAGES`. Код — трёхбуквенный MARC (так язык хранится в Open Library):
+Одна строка в `src/config/catalog.js`, массив `LANGUAGES`. Код — трёхбуквенный MARC (так язык хранится в Open Library):
 ```js
 { code: 'kaz', ru: 'Казахский', uz: 'Qozoq tili' },
 ```
@@ -80,9 +93,9 @@ tools/catalog.json         описания PDF-книг (источник дл�
 1. Положите файл в `books/pdf/`, например `books/pdf/my-book.pdf` (имя = id книги: латиница, цифры, дефис).
 2. Добавьте описание в `tools/catalog.json`: скопируйте любую запись и поменяйте `id`, `genre`, `type`, `title`, `author`, `year`, `languages`, `subjects`, `description`.
    `coverPage` — номер страницы с обложкой, `ocrLang` — языки распознавания (`rus`, `rus+eng`, `deu+eng`).
-3. Запустите `python tools/build_library.py` (нужны Python, Pillow, pytesseract, poppler и Tesseract — подробности в начале скрипта).
+3. Запустите `python tools/build_library.py` (нужны Python, Pillow, pytesseract, poppler и Tesseract — подробности в начале скрипта), затем `npm run build`.
 
-**Быстрый вариант (без программ):** добавьте запись прямо в `data/local-books.js` с `"format": "pdf"` и `"pdf": "books/pdf/my-book.pdf"`.
+**Быстрый вариант (без программ):** добавьте запись прямо в `src/data/local-books.json` с `"format": "pdf"` и `"pdf": "books/pdf/my-book.pdf"`, затем `npm run build`.
 Книга появится в каталоге и откроется во встроенном просмотрщике PDF браузера; по тексту страниц она искаться не будет.
 
 ## Ограничения Open Library

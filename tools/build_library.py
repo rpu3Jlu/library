@@ -7,7 +7,8 @@ build_library.py — добавляет PDF-книги в фонд инстит�
   2. рисует страницы для просмотра на сайте: books/pages/<id>/1.jpg, 2.jpg, …;
   3. делает обложку books/covers/<id>.jpg (страница coverPage);
   4. распознаёт текст страниц (OCR) для полнотекстового поиска;
-  5. пересобирает data/local-books.js и data/search-index.js.
+  5. пересобирает src/data/local-books.json и src/data/search-index.json;
+     после этого npm run build кладёт данные в бандл сайта.
 
 Как добавить книгу:
   1. положите файл в books/pdf/, например books/pdf/my-book.pdf (имя = id: латиница, цифры, дефис);
@@ -30,6 +31,8 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / 'tools' / 'catalog.json'
 OCR_CACHE = ROOT / 'tools' / 'ocr-cache.json'
+BOOKS_JSON = ROOT / 'src' / 'data' / 'local-books.json'
+INDEX_JSON = ROOT / 'src' / 'data' / 'search-index.json'
 FORCE = '--force' in sys.argv
 
 
@@ -97,11 +100,9 @@ def main():
     catalog = json.loads(CATALOG.read_text(encoding='utf-8'))
     ocr_cache = json.loads(OCR_CACHE.read_text(encoding='utf-8')) if OCR_CACHE.exists() else {}
 
-    # Книги-тексты (format: "text") берём из текущего data/local-books.js как есть.
-    raw = (ROOT / 'data' / 'local-books.js').read_text(encoding='utf-8')
-    current = json.loads(raw[raw.rindex('window.LOCAL_BOOKS = ') + len('window.LOCAL_BOOKS = '):].rstrip().rstrip(';'))
+    # Книги-тексты (format: "text") пишутся руками в local-books.json — переносим их как есть.
+    current = json.loads(BOOKS_JSON.read_text(encoding='utf-8'))
     text_books = [b for b in current if b.get('format', 'text') == 'text']
-    header = raw[:raw.rindex('window.LOCAL_BOOKS = ')]
 
     print(f'Книг в каталоге PDF: {len(catalog)}')
     pdf_books, index = [], {}
@@ -120,12 +121,9 @@ def main():
         index[slug] = [clean_page(t) for t in data['text']]
 
     OCR_CACHE.write_text(json.dumps(ocr_cache, ensure_ascii=False), encoding='utf-8')
-    (ROOT / 'data' / 'local-books.js').write_text(
-        header + 'window.LOCAL_BOOKS = ' + json.dumps(text_books + pdf_books, ensure_ascii=False, indent=1) + ';\n', encoding='utf-8')
-    (ROOT / 'data' / 'search-index.js').write_text(
-        '/* Текст страниц PDF-книг фонда (распознан OCR) — для полнотекстового поиска. Ключ — id книги, значение — массив страниц. */\n'
-        'window.LOCAL_FULLTEXT = ' + json.dumps(index, ensure_ascii=False) + ';\n', encoding='utf-8')
-    print(f'Готово: {len(text_books) + len(pdf_books)} книг в фонде. Обновите страницу сайта.')
+    BOOKS_JSON.write_text(json.dumps(text_books + pdf_books, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    INDEX_JSON.write_text(json.dumps(index, ensure_ascii=False) + '\n', encoding='utf-8')
+    print(f'Готово: {len(text_books) + len(pdf_books)} книг в фонде. Теперь выполните npm run build.')
 
 
 if __name__ == '__main__':

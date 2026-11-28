@@ -1,0 +1,248 @@
+/* ---------- Окно «Подробнее» ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(10, 10, 12, 0.62);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s;
+}
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--shadow-lg);
+  animation: sheetUp 0.28s ease;
+}
+.modal-close {
+  position: sticky;
+  top: 12px;
+  float: right;
+  margin: 12px 12px 0 0;
+  z-index: 3;
+  box-shadow: var(--shadow);
+}
+.md-grid {
+  display: grid;
+  gap: 22px;
+  padding: 22px 18px 28px;
+  clear: both;
+}
+.md-cover {
+  width: 170px;
+  margin: -40px auto 0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.md-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.md-title {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+.md-authors {
+  color: var(--muted);
+  margin-top: 8px;
+  font-size: 1.02rem;
+}
+.md-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.md-meta div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.md-meta small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.md-meta b {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.96rem;
+  overflow-wrap: anywhere;
+}
+.note {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  margin-top: 18px;
+  font-size: 0.93rem;
+  background: var(--bg-alt);
+  border-left: 3px solid var(--border);
+}
+.note svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.note-full,
+.note-local {
+  background: var(--red-soft);
+  border-left-color: var(--red);
+}
+.note-full svg,
+.note-local svg {
+  color: var(--red);
+}
+.note-fragment svg,
+.note-none svg {
+  color: var(--muted);
+}
+.md-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.md-section {
+  margin-top: 26px;
+}
+.md-section h3 {
+  font-family: var(--f-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.md-desc {
+  position: relative;
+  color: var(--text);
+  line-height: 1.75;
+}
+.md-desc p + p {
+  margin-top: 0.9em;
+}
+.md-desc.clamped {
+  max-height: 11.5em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+.md-toggle {
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--red);
+}
+.md-subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.md-subjects a {
+  font-size: 0.82rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+@media (hover: hover) {
+  .md-subjects a:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+}
+.md-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.md-toc a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-alt);
+  font-weight: 500;
+}
+.md-toc i {
+  font-style: normal;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+@media (hover: hover) {
+  .md-toc a:hover {
+    color: var(--red);
+  }
+}
+.md-source {
+  margin-top: 24px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.md-source svg {
+  width: 16px;
+  height: 16px;
+  color: var(--red);
+}
+.md-source a {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 760px) {
+  .modal {
+    align-items: center;
+    padding: 24px;
+  }
+  .modal-card {
+    max-width: 940px;
+    border-radius: 26px;
+  }
+  .md-grid {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+    padding: 8px 34px 34px;
+  }
+  .md-cover {
+    width: 100%;
+    margin: 0;
+    align-self: start;
+    position: sticky;
+    top: 16px;
+  }
+  .md-meta {
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  }
+}

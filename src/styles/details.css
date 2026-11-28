@@ -1,0 +1,201 @@
+/* =====================================================================
+   Фонд института: PDF-книги, полнотекстовый поиск, читалка PDF, филиал
+   ===================================================================== */
+
+/* Счётчики в жанрах и темах */
+.gpill-n,
+.chip-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.gpill[aria-current='page'] .gpill-n {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  border-color: transparent;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.chip[aria-pressed='true'] .chip-n {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+}
+
+/* Неактивный переключатель («только полные» не влияет на фонд) */
+.switch.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Настоящая обложка-скан: белый фон под страницей */
+.cover-real {
+  background: #f4f1ec;
+}
+.cover-real .cv-img {
+  object-fit: cover;
+}
+
+/* Найденный фрагмент текста в карточке */
+.bcard-hit {
+  display: block;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--red-soft);
+  border: 1px solid var(--red-line);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.bcard-hit b {
+  color: var(--red);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+.bcard-hit mark {
+  background: rgba(200, 16, 46, 0.16);
+  color: inherit;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .bcard-hit:hover {
+    border-color: var(--red);
+  }
+}
+
+/* «Возможно, вы искали» */
+.did-you-mean {
+  margin-top: 14px;
+  font-size: 1rem;
+}
+.link-btn {
+  color: var(--red);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Окно книги: издательство, найденные страницы, миниатюры */
+.md-publisher {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.md-publisher svg {
+  width: 16px;
+  height: 16px;
+  color: var(--red);
+}
+.md-hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.md-hits a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--red-soft);
+  border: 1px solid var(--red-line);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  transition: border-color 0.2s;
+}
+.md-hits b {
+  color: var(--red);
+  white-space: nowrap;
+}
+.md-hits mark {
+  background: rgba(200, 16, 46, 0.16);
+  color: inherit;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .md-hits a:hover {
+    border-color: var(--red);
+  }
+}
+.md-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+.md-pages a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.md-thumb {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #f4f1ec;
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.md-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.md-pages small {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .md-pages a:hover .md-thumb {
+    transform: translateY(-3px);
+    border-color: var(--red);
+  }
+}
+
+/* Новые поступления */
+.arrivals-track > .bcard {
+  width: clamp(168px, 44vw, 214px);
+}
+
+/* Классы вместо встроенных style="": CSP и единый источник стилей */
+.sk-gap {
+  margin-top: 10px;
+}
+.md-empty {
+  color: var(--muted);
+}
+.cont-text {
+  flex: 1;
+  min-width: 0;
+}
+.cont-item .bcard-progress {
+  display: block;
+}

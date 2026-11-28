@@ -3,8 +3,8 @@ import globals from 'globals';
 
 export default [
   {
-    // Собранный бандл и старый код (удаляется при переходе на модули) не проверяем.
-    ignores: ['assets/**', 'js/**', 'data/**', 'node_modules/**', 'coverage/**', 'playwright-report/**'],
+    // Собранный бандл проверять бессмысленно: он генерируется из src/.
+    ignores: ['assets/**', 'node_modules/**', 'coverage/**', 'playwright-report/**'],
   },
   js.configs.recommended,
   {

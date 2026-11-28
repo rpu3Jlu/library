@@ -1,0 +1,16 @@
+/* Порядок важен: файлы идут в том же порядке, что и в исходной таблице стилей (каскад). */
+@import './tokens.css';
+@import './base.css';
+@import './header.css';
+@import './search-box.css';
+@import './home.css';
+@import './h-scroll.css';
+@import './catalog.css';
+@import './book-card.css';
+@import './modal.css';
+@import './contacts-footer.css';
+@import './reader.css';
+@import './motion.css';
+@import './details.css';
+@import './reader-pdf.css';
+@import './branch.css';

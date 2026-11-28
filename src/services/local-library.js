@@ -85,10 +85,21 @@ function textFields(book) {
   };
 }
 
+/**
+ * Книгу, которую нечем открыть, не показываем вовсе: иначе читалка и «Продолжить чтение»
+ * получают пустой список глав или страниц, а одна кривая запись ломает весь каталог.
+ */
+function isReadable(book) {
+  if (book.format === 'pdf')
+    return Boolean(book.pdf) || (book.pageCount > 0 && Boolean(book.pagesDir || book.pageImages));
+  return book.chapters.length > 0;
+}
+
 export function normalizeLocal(book) {
   if (!book || typeof book.id !== 'string' || !/^[a-z0-9-]+$/.test(book.id)) return null;
   const specific = book.format === 'pdf' ? pdfFields(book) : textFields(book);
-  return { ...commonFields(book), ...specific };
+  const normalized = { ...commonFields(book), ...specific };
+  return isReadable(normalized) ? normalized : null;
 }
 
 export const loadLocalBooks = (list = rawBooks) =>

@@ -6,6 +6,7 @@ import { shelf } from '../core/shelf.js';
 import { store } from '../core/storage.js';
 import { GENRES } from '../config/catalog.js';
 import { t, getLang, genreName, setLang } from '../i18n/index.js';
+import { withViewTransition } from '../ui/motion.js';
 
 let currentNav = 'home';
 
@@ -76,7 +77,7 @@ function toggleTheme() {
 export function initLayout({ onContacts }) {
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-action="theme"]')) {
-      toggleTheme();
+      withViewTransition(toggleTheme);
       return;
     }
     if (e.target.closest('[data-action="contacts"]')) {
@@ -94,7 +95,9 @@ export function initLayout({ onContacts }) {
     }
     if (!e.target.closest('#nav') && !e.target.closest('#burger')) closeMenu();
   });
-  $$('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  $$('.lang button').forEach((b) =>
+    b.addEventListener('click', () => withViewTransition(() => setLang(b.dataset.lang))),
+  );
   $('#burger').addEventListener('click', () => {
     const open = $('#nav').classList.toggle('open');
     $('#burger').setAttribute('aria-expanded', String(open));

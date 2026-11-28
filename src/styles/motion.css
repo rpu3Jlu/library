@@ -1,0 +1,239 @@
+/*
+ * Движение интерфейса — всё в одном файле, чтобы его было легко держать сдержанным.
+ * Правила: анимируются только transform и opacity; длительности из токенов; без пружин и отскоков;
+ * при prefers-reduced-motion остаётся только мгновенная смена (блок в конце файла).
+ */
+
+/* ---------- Смена экранов (View Transitions API, см. ui/motion.js) ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-new(root) {
+  animation-name: view-in;
+}
+::view-transition-old(root) {
+  animation-name: view-out;
+}
+/* Обложка «перелетает» из карточки на страницу книги и обратно. */
+::view-transition-group(book-cover) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(book-cover),
+::view-transition-new(book-cover) {
+  height: 100%;
+  object-fit: contain;
+}
+/* Шапка и вкладки не участвуют в переходе — они не меняются между экранами. */
+.hdr {
+  view-transition-name: header;
+}
+.tabbar {
+  view-transition-name: tabbar;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes view-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Появление ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes book-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(var(--tilt, 0deg));
+  }
+}
+
+/* Карточки поднимаются по очереди: глаз видит, что пришли новые результаты, а не мигнула страница. */
+.books > .bcard,
+.hs-track > .bcard,
+.cont-item,
+.sec-item {
+  animation: rise 420ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 11) * 35ms);
+}
+.books > :nth-child(1),
+.hs-track > :nth-child(1) {
+  --i: 0;
+}
+.books > :nth-child(2),
+.hs-track > :nth-child(2),
+.sec-item:nth-child(2) {
+  --i: 1;
+}
+.books > :nth-child(3),
+.hs-track > :nth-child(3),
+.sec-item:nth-child(3) {
+  --i: 2;
+}
+.books > :nth-child(4),
+.hs-track > :nth-child(4) {
+  --i: 3;
+}
+.books > :nth-child(5),
+.hs-track > :nth-child(5) {
+  --i: 4;
+}
+.books > :nth-child(6),
+.hs-track > :nth-child(6) {
+  --i: 5;
+}
+.books > :nth-child(7),
+.hs-track > :nth-child(7) {
+  --i: 6;
+}
+.books > :nth-child(8),
+.hs-track > :nth-child(8) {
+  --i: 7;
+}
+.books > :nth-child(n + 9),
+.hs-track > :nth-child(n + 9) {
+  --i: 8;
+}
+
+/* Страница книги: сведения появляются сверху вниз, пока обложка заканчивает перелёт. */
+.bp-info > * {
+  animation: rise 460ms var(--ease-out) both;
+}
+.bp-info > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.bp-info > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.bp-info > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+/* Подсказки поиска, панель фильтров, фон под панелью. */
+.sbox-pop:not([hidden]) {
+  animation: pop 180ms var(--ease-out);
+  transform-origin: top center;
+}
+.cat-side.open {
+  animation: sheet-up 320ms var(--ease-out);
+}
+.sheet-backdrop:not([hidden]) {
+  animation: fade 240ms var(--ease-out);
+}
+.nav.open {
+  animation: pop 200ms var(--ease-out);
+}
+
+/* ---------- Отклик на действия ---------- */
+.btn,
+.sbox-btn,
+.icon-btn,
+.chip,
+.tag,
+.pick-item {
+  transition:
+    background-color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+.btn:active:not(:disabled),
+.sbox-btn:active,
+.icon-btn:active,
+.chip:active,
+.tag:active {
+  transform: translateY(1px) scale(0.98);
+}
+.sbox-row {
+  transition:
+    border-color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+/* Подчёркивание ссылок «Весь фонд», «Смотреть все» вырастает слева направо. */
+.link-more span,
+.shelf-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 240ms var(--ease-out);
+}
+.link-more:hover span,
+.shelf-link:hover {
+  background-size: 100% 1px;
+  text-decoration: none;
+}
+.link-more svg,
+.shelf-link svg {
+  transition: transform 240ms var(--ease-out);
+}
+.link-more:hover svg,
+.shelf-link:hover svg {
+  transform: translateX(3px);
+}
+
+/* Строка раздела на главной откликается целиком. */
+.sec-item {
+  transition: background-color var(--dur) var(--ease-out);
+}
+.sec-item:hover {
+  background: var(--surface);
+}
+
+/* Вкладка: иконка коротко подпрыгивает при выборе — видно, куда перешли. */
+.tabbar a svg {
+  transition: transform 240ms var(--ease-out);
+}
+.tabbar a.active svg {
+  transform: translateY(-2px);
+}
+.tab-count:not([hidden]),
+.nav .count:not([hidden]) {
+  animation: pop 240ms var(--ease-out);
+}
+
+/* Прогресс чтения заполняется, а не появляется скачком. */
+.bcard-progress span,
+.more-bar span {
+  transition: width 500ms var(--ease-out);
+}
+
+/* ---------- Без движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

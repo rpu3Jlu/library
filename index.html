@@ -53,7 +53,8 @@
 <div id="view-home" class="view">
   <section class="hero" aria-labelledby="heroTitle">
     <div class="container hero-in">
-      <h1 id="heroTitle" data-i18n="hero.title">Электронная библиотека</h1>
+      <div class="hero-copy">
+      <h1 id="heroTitle" data-i18n="hero.title">Какая книга вам нужна?</h1>
       <p class="hero-sub" data-i18n="hero.sub"></p>
       <form class="sbox" id="heroSearch" role="search" autocomplete="off" novalidate>
         <div class="sbox-row">
@@ -67,6 +68,9 @@
         <div class="sbox-pop" id="heroPop" role="listbox" hidden></div>
       </form>
       <div class="hero-tags" id="heroTags"></div>
+      </div>
+      <!-- Витрина: три последних поступления фонда; на телефоне скрыта, чтобы поиск был на первом экране -->
+      <ul class="hero-shelf" id="heroShelf" data-i18n-aria="new.title" aria-label="Новые поступления"></ul>
     </div>
   </section>
 

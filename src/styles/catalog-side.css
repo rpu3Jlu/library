@@ -1,0 +1,183 @@
+/*
+ * Раскладка каталога: колонка фильтров слева и результаты справа.
+ * На телефоне колонка превращается в панель, выезжающую снизу по кнопке «Фильтры».
+ */
+.cat-layout {
+  display: grid;
+  gap: var(--s-5);
+  padding-top: var(--s-5);
+}
+.cat-main {
+  min-width: 0;
+}
+.cat-side {
+  display: none;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.cat-side.open {
+  display: flex;
+  position: fixed;
+  z-index: 260;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: var(--s-4) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: var(--shadow-2);
+}
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 255;
+  background: rgba(20, 18, 16, 0.45);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.sheet-head h2 {
+  flex: 1;
+  font-size: var(--t-lg);
+}
+.sheet-done {
+  position: sticky;
+  bottom: 0;
+}
+
+.pick {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.pick legend {
+  padding: 0;
+  margin-bottom: var(--s-2);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+.pick:disabled {
+  opacity: 0.5;
+}
+.pick-list {
+  display: grid;
+  gap: 2px;
+}
+.pick-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 38px;
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.pick-item:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+/* Сама радиокнопка не видна: выбранный пункт выделен фоном, фокус — кольцом вокруг пункта. */
+.pick-item input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.pick-item:has(input:checked) {
+  background: var(--paper-2);
+  color: var(--ink);
+  font-weight: 700;
+}
+.pick-item:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.pick-item span:first-of-type {
+  flex: 1;
+}
+.pick-n {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+}
+.more-filters summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  font-weight: 700;
+  padding: var(--s-1) 0;
+}
+.more-filters[open] summary {
+  margin-bottom: var(--s-3);
+}
+.more-filters .fld + .fld {
+  margin-top: var(--s-3);
+}
+
+.cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  margin-left: auto;
+}
+.sel-inline {
+  width: auto;
+  height: 38px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.subs-row {
+  margin-top: var(--s-4);
+}
+.chip-track {
+  gap: var(--s-2);
+  padding-bottom: var(--s-2);
+}
+
+@media (min-width: 1000px) {
+  .cat-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .cat-side,
+  .cat-side.open {
+    display: flex;
+    position: sticky;
+    top: calc(var(--hdr) + var(--s-4));
+    max-height: calc(100dvh - var(--hdr) - var(--s-6));
+    overflow-y: auto;
+    padding: 0 var(--s-1) var(--s-4) 0;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .sheet-close,
+  .sheet-done,
+  .sheet-backdrop,
+  .filters-toggle {
+    display: none !important;
+  }
+  .sheet-head h2 {
+    font-size: var(--t-md);
+  }
+}
+#catCrumb {
+  display: inline-flex;
+  gap: var(--s-2);
+}

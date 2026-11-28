@@ -131,76 +131,65 @@
     </div>
   </section>
 
-  <div class="container">
-    <div class="cat-panel">
-      <div class="panel-row">
-        <div class="panel-label" data-i18n="cat.genres">Разделы</div>
-        <div class="hs" id="stripScroller">
-          <button type="button" class="hs-btn" data-hs="prev" data-i18n-aria="hs.prev" aria-label="Прокрутить назад"><i data-icon="chevL"></i></button>
-          <div class="hs-track strip-track" id="genreStrip"></div>
-          <button type="button" class="hs-btn" data-hs="next" data-i18n-aria="hs.next" aria-label="Прокрутить вперёд"><i data-icon="chevR"></i></button>
+  <div class="container cat-layout">
+    <!-- Фильтры: на компьютере колонка слева, на телефоне — выезжающая снизу панель -->
+    <aside class="cat-side" id="filters" data-i18n-aria="f.toggle" aria-label="Фильтры">
+      <div class="sheet-head">
+        <h2 data-i18n="f.toggle">Фильтры</h2>
+        <button type="button" class="reset-btn" id="fReset" hidden data-i18n="f.reset">Сбросить</button>
+        <button type="button" class="icon-btn sheet-close" id="filtersClose" data-i18n-aria="md.close" aria-label="Закрыть"><i data-icon="close"></i></button>
+      </div>
+      <fieldset class="pick" id="fGenre"><legend data-i18n="cat.genres">Разделы</legend><div class="pick-list"></div></fieldset>
+      <fieldset class="pick" id="fSrc"><legend data-i18n="f.source">Источник</legend><div class="pick-list"></div></fieldset>
+      <fieldset class="pick" id="fType"><legend data-i18n="f.type">Тип издания</legend><div class="pick-list"></div></fieldset>
+      <fieldset class="pick" id="fLang"><legend data-i18n="f.lang">Язык книги</legend><div class="pick-list"></div></fieldset>
+      <label class="switch" for="fFull">
+        <input type="checkbox" id="fFull" checked>
+        <span class="track" aria-hidden="true"></span>
+        <span><b data-i18n="f.full">Только полные книги</b><small data-i18n="f.fullHint">Можно читать целиком</small></span>
+      </label>
+      <details class="more-filters" id="moreFilters">
+        <summary data-i18n="f.more">Ещё фильтры</summary>
+        <div class="fld">
+          <label for="fField" data-i18n="f.field">Искать в</label>
+          <select class="sel" id="fField">
+            <option value="all" data-i18n="field.all">Везде</option>
+            <option value="title" data-i18n="field.title">Названии</option>
+            <option value="author" data-i18n="field.author">Авторе</option>
+            <option value="subject" data-i18n="field.subject">Теме</option>
+          </select>
         </div>
-      </div>
-      <div class="panel-row" id="subsRow" hidden>
-        <div class="panel-label" data-i18n="cat.subs">Темы</div>
-        <div class="hs" id="subsScroller"><div class="hs-track chip-track" id="subsStrip"></div></div>
-      </div>
-      <div class="panel-row">
-        <button type="button" class="filters-toggle" id="filtersToggle" aria-expanded="false" aria-controls="filters"><i data-icon="filter"></i><span data-i18n="f.toggle">Фильтры</span><span class="count" id="filtersCount" hidden></span></button>
-        <div class="filters" id="filters">
-          <div class="fld">
-            <label for="fSrc" data-i18n="f.source">Источник</label>
-            <select class="sel" id="fSrc"></select>
-          </div>
-          <div class="fld">
-            <label for="fType" data-i18n="f.type">Тип издания</label>
-            <select class="sel" id="fType"></select>
-          </div>
-          <div class="fld">
-            <label for="fLang" data-i18n="f.lang">Язык книги</label>
-            <select class="sel" id="fLang"></select>
-          </div>
-          <div class="fld">
-            <label for="fField" data-i18n="f.field">Искать в</label>
-            <select class="sel" id="fField">
-              <option value="all" data-i18n="field.all">Везде</option>
-              <option value="title" data-i18n="field.title">Названии</option>
-              <option value="author" data-i18n="field.author">Авторе</option>
-              <option value="subject" data-i18n="field.subject">Теме</option>
-            </select>
-          </div>
-          <div class="fld">
-            <span class="lbl" id="fYearsLbl" data-i18n="f.years">Годы издания</span>
-            <div class="years" role="group" aria-labelledby="fYearsLbl">
-              <input class="inp" id="fFrom" type="number" inputmode="numeric" min="1450" max="2100" step="1" data-i18n-ph="f.from" data-i18n-aria="f.from">
-              <span aria-hidden="true">—</span>
-              <input class="inp" id="fTo" type="number" inputmode="numeric" min="1450" max="2100" step="1" data-i18n-ph="f.to" data-i18n-aria="f.to">
-            </div>
-          </div>
-          <div class="fld">
-            <label for="fSort" data-i18n="f.sort">Сортировка</label>
-            <select class="sel" id="fSort">
-              <option value="" data-i18n="sort.rel">По релевантности</option>
-              <option value="new" data-i18n="sort.new">Сначала новые</option>
-              <option value="old" data-i18n="sort.old">Сначала старые</option>
-              <option value="title" data-i18n="sort.title">По названию</option>
-            </select>
-          </div>
-          <div class="fld fld-wide">
-            <label class="switch" for="fFull">
-              <input type="checkbox" id="fFull" checked>
-              <span class="track" aria-hidden="true"></span>
-              <span><b data-i18n="f.full">Только полные книги</b><small data-i18n="f.fullHint">Можно читать целиком</small></span>
-            </label>
-          </div>
-          <div class="fld fld-reset">
-            <button type="button" class="reset-btn" id="fReset" hidden><i data-icon="refresh"></i><span data-i18n="f.reset">Сбросить</span></button>
+        <div class="fld">
+          <span class="lbl" id="fYearsLbl" data-i18n="f.years">Годы издания</span>
+          <div class="years" role="group" aria-labelledby="fYearsLbl">
+            <input class="inp" id="fFrom" type="number" inputmode="numeric" min="1450" max="2100" step="1" data-i18n-ph="f.from" data-i18n-aria="f.from">
+            <span aria-hidden="true">—</span>
+            <input class="inp" id="fTo" type="number" inputmode="numeric" min="1450" max="2100" step="1" data-i18n-ph="f.to" data-i18n-aria="f.to">
           </div>
         </div>
-      </div>
-    </div>
+      </details>
+      <button type="button" class="btn btn-red sheet-done" id="filtersDone" data-i18n="f.done">Показать книги</button>
+    </aside>
+    <div class="sheet-backdrop" id="filtersBackdrop" hidden></div>
 
-    <div class="cat-body" id="catBody" aria-live="polite" aria-busy="false"></div>
+    <div class="cat-main">
+      <div class="cat-bar">
+        <button type="button" class="filters-toggle" id="filtersToggle" aria-expanded="false" aria-controls="filters"><i data-icon="filter"></i><span data-i18n="f.toggle">Фильтры</span><span class="count" id="filtersCount" hidden></span></button>
+        <label class="sort">
+          <span data-i18n="f.sort">Сортировка</span>
+          <select class="sel sel-inline" id="fSort">
+            <option value="" data-i18n="sort.rel">По релевантности</option>
+            <option value="new" data-i18n="sort.new">Сначала новые</option>
+            <option value="old" data-i18n="sort.old">Сначала старые</option>
+            <option value="title" data-i18n="sort.title">По названию</option>
+          </select>
+        </label>
+      </div>
+      <div class="subs-row" id="subsRow" hidden>
+        <div class="hs" id="subsScroller"><div class="hs-track chip-track" id="subsStrip" role="group" data-i18n-aria="cat.subs" aria-label="Темы"></div></div>
+      </div>
+      <div class="cat-body" id="catBody" aria-live="polite" aria-busy="false"></div>
+    </div>
   </div>
 </div>
 </main>

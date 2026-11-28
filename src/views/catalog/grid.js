@@ -7,6 +7,7 @@ import { $ } from '../../core/dom.js';
 import { escapeHtml as esc } from '../../core/html.js';
 import { formatNumber } from '../../core/format.js';
 import { activeQuery, toApiParams, useOl } from '../../core/url-state.js';
+import { mergePage, hasMorePages } from '../../core/paging.js';
 import { SETTINGS } from '../../config/catalog.js';
 import { t } from '../../i18n/index.js';
 import { searchBooks, isAbortError } from '../../services/open-library/index.js';
@@ -16,7 +17,6 @@ import { stateHtml, alertHtml, errorText } from '../../ui/state-block.js';
 import { el, catalog, freshResults, searchLocal } from './state.js';
 import { activeFilterCount } from './controls.js';
 
-const MAX_PAGE = 500; // дальше Open Library страницы не отдаёт
 const SUGGEST_COUNT = 6;
 
 const retryButton = () =>
@@ -77,11 +77,9 @@ export async function runSearch({ append = false, fromTyping = false } = {}) {
     const res = await searchBooks(toApiParams(s, page), { signal: controller.signal });
     if (controller !== catalog.controller) return;
     const r = catalog.results;
-    const known = new Set(r.docs.map((d) => d.key));
-    const fresh = res.docs.filter((d) => !known.has(d.key));
-    Object.assign(r, { numFound: res.numFound, page, loading: false, loadingMore: false });
-    r.docs = append ? r.docs.concat(fresh) : fresh;
-    if (append) appendCards(fresh);
+    const merged = mergePage(r, res, page, append);
+    Object.assign(r, merged, { loading: false, loadingMore: false });
+    if (append) appendCards(merged.fresh);
     else renderGrid();
     if (fromTyping) suggest(activeQuery(s), r.local.concat(r.docs), r.local.length + r.numFound, r.ctx);
   } catch (err) {
@@ -193,7 +191,7 @@ export function renderMore() {
   const r = catalog.results;
   const shown = r.local.length + r.docs.length;
   const total = r.local.length + r.numFound;
-  const hasMore = r.docs.length < r.numFound && r.page < MAX_PAGE;
+  const hasMore = hasMorePages(r);
   const pct = total ? Math.round((shown / total) * 100) : 100;
   let html = `<small>${esc(t('res.shown', { a: formatNumber(shown), b: formatNumber(total) }))}</small>
         <div class="more-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>`;

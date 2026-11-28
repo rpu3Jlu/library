@@ -29,6 +29,7 @@ export function freshResults(patch = {}) {
     docs: [],
     numFound: 0,
     page: 0,
+    exhausted: false, // Open Library вернул страницу без новых книг — дальше не листаем
     loading: false,
     error: null,
     loadingMore: false,

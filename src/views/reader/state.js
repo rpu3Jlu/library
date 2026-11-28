@@ -30,7 +30,7 @@ export const reader = {
 };
 
 // В хранилище могло остаться что угодно (старая версия сайта, ручная правка) — проверяем.
-if (!['pages', 'pdf'].includes(reader.view)) reader.view = 'pages';
+if (!['pages', 'book', 'pdf'].includes(reader.view)) reader.view = 'pages';
 if (!Number.isInteger(reader.zoom) || reader.zoom < 0 || reader.zoom >= ZOOMS.length)
   reader.zoom = DEFAULT_ZOOM;
 if (typeof reader.fit !== 'boolean') reader.fit = true;

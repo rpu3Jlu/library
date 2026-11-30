@@ -69,6 +69,9 @@ export const ICONS = {
     '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   ),
   diploma: svg('<path d="M22 10L12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
+  // Портик с колоннами — здание университета на Неве; купол с аркой — Ташкент.
+  portico: svg('<path d="M3 9l9-5 9 5M4 9h16M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 21h18M4 18h16"/>'),
+  dome: svg('<path d="M5 21V12a7 7 0 0 1 14 0v9M3 21h18M12 3v2M9.5 21v-4a2.5 2.5 0 0 1 5 0v4M5 12h14"/>'),
   city: svg('<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h.01M15 11h.01"/>'),
   swipe: svg('<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>'),
   minus: svg('<path d="M5 12h14"/>'),

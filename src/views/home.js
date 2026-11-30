@@ -1,6 +1,7 @@
 /** Главная: поиск, «Продолжить чтение», новые поступления и список разделов. */
 import { $ } from '../core/dom.js';
 import { escapeHtml as esc } from '../core/html.js';
+import { ICONS } from '../core/icons.js';
 import { DEFAULT_STATE, buildHash, normalizeState, toApiParams, useOl } from '../core/url-state.js';
 import { GENRES } from '../config/catalog.js';
 import { t, has, L, getLang, genreName, subjectLabel } from '../i18n/index.js';
@@ -28,18 +29,30 @@ const QUICK_TOPICS = [
 
 const countLocal = (id) => localBooks().filter((b) => b.genre === id).length;
 
-/** Раздел строкой списка: название и число книг слева, описание и темы справа. */
-function sectionHtml(g) {
+// В карточке раздела видны первые темы; остальные — в самом разделе, иначе карточка превращается в облако тегов.
+const VISIBLE_SUBS = 4;
+
+/** Раздел карточкой: иконка в цвете раздела, крупное число книг фонда, описание и первые темы. */
+function sectionHtml(g, i) {
   const desc = has(`genre.${g.id}.desc`) ? `<p>${esc(t(`genre.${g.id}.desc`))}</p>` : '';
-  const subs = g.subs
-    .map((sub) => `<a href="${esc(buildHash({ genre: g.id, sub }))}">${esc(subjectLabel(sub))}</a>`)
-    .join('');
-  return `<li class="sec-item">
-      <div>
-        <h3><a href="#/genre/${esc(g.id)}">${esc(genreName(g))}</a></h3>
-        <span class="sec-count">${esc(t('genres.local', { n: countLocal(g.id) }))} · ${esc(t('genres.ol'))}</span>
+  const rest = g.subs.length - VISIBLE_SUBS;
+  const subs =
+    g.subs
+      .slice(0, VISIBLE_SUBS)
+      .map((sub) => `<a href="${esc(buildHash({ genre: g.id, sub }))}">${esc(subjectLabel(sub))}</a>`)
+      .join('') +
+    (rest > 0
+      ? `<a class="sec-more" href="#/genre/${esc(g.id)}">${esc(t('genres.more', { n: rest }))}</a>`
+      : '');
+  const n = countLocal(g.id);
+  return `<li class="sec-item" style="--cv-bg: var(--cv-${i}-bg); --cv-ink: var(--cv-${i}-ink)">
+      <div class="sec-top">
+        <span class="sec-ico" aria-hidden="true">${ICONS[g.icon] || ''}</span><span class="sec-num" aria-hidden="true">${n}</span>
       </div>
-      <div>${desc}<div class="sec-subs">${subs}</div></div>
+      <h3><a href="#/genre/${esc(g.id)}">${esc(genreName(g))}</a></h3>
+      <span class="sec-count">${esc(t('genres.local', { n }))} · ${esc(t('genres.ol'))}</span>
+      ${desc}
+      <div class="sec-subs">${subs}</div>
     </li>`;
 }
 
@@ -78,10 +91,35 @@ function renderShowcase(books) {
     .join('');
 }
 
+// Коды языков фонда (MARC) → подписи. Показываются три основных языка фонда; редкие (одна книга) не в счёт.
+const LANG_LABELS = { rus: 'RU', uzb: 'UZ', eng: 'EN' };
+
+/** Цифры фонда рядом с «О библиотеке» считаются из данных: при новой книге они меняются сами. */
+function renderFacts() {
+  const books = localBooks();
+  // Языки по числу изданий: самый частый первым.
+  const byCount = new Map();
+  books
+    .flatMap((b) => b.languages || [])
+    .filter((c) => LANG_LABELS[c])
+    .forEach((c) => byCount.set(c, (byCount.get(c) || 0) + 1));
+  const langs = [...byCount.entries()].sort((x, y) => y[1] - x[1]).map(([code]) => LANG_LABELS[code]);
+  const facts = [
+    ['facts.books', String(books.length)],
+    ['facts.full', String(books.filter((b) => b.format === 'text').length)],
+    ['facts.langs', langs.join(' · ')],
+    ['facts.sections', String(GENRES.length)],
+  ];
+  $('#aboutFacts').innerHTML = facts
+    .map(([key, value]) => `<div><dt>${esc(t(key))}</dt><dd>${esc(value)}</dd></div>`)
+    .join('');
+}
+
 export function renderHome() {
   renderContinue();
+  renderFacts();
   renderShowcase(arrivals());
-  $('#genreList').innerHTML = GENRES.map(sectionHtml).join('');
+  $('#genreList').innerHTML = GENRES.map((g, i) => sectionHtml(g, i)).join('');
   $('#arrivalsTrack').innerHTML = arrivals()
     .map((b) => bookCard(b))
     .join('');

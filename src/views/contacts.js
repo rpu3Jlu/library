@@ -1,6 +1,7 @@
 /** Контакты внизу каждой страницы: адреса, ссылки на карты и плавный переход к блоку из меню. */
 import { $, $$ } from '../core/dom.js';
 import { escapeHtml as esc } from '../core/html.js';
+import { ICONS } from '../core/icons.js';
 import { t, onLangChange } from '../i18n/index.js';
 
 const MAPS = {
@@ -17,8 +18,8 @@ function renderMapLinks() {
   $$('[data-map]').forEach((node) => {
     const q = encodeURIComponent(MAPS[node.dataset.map]);
     node.innerHTML =
-      `<a class="btn btn-outline btn-sm" href="https://yandex.ru/maps/?text=${q}" target="_blank" rel="noopener noreferrer">${esc(t('map.y'))}</a>` +
-      `<a class="btn btn-outline btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=${q}" target="_blank" rel="noopener noreferrer">${esc(t('map.g'))}</a>`;
+      `<a class="map-link" href="https://yandex.ru/maps/?text=${q}" target="_blank" rel="noopener noreferrer">${esc(t('map.y'))}${ICONS.external}</a>` +
+      `<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=${q}" target="_blank" rel="noopener noreferrer">${esc(t('map.g'))}${ICONS.external}</a>`;
   });
 }
 

@@ -30,7 +30,7 @@ function render() {
   const books = shelfBooks();
   root.innerHTML = `<div class="container shelf-page">
       <h1 tabindex="-1" id="shelfTitle">${esc(t('shelf.title'))}</h1>
-      <p class="shelf-lead">${esc(books.length ? t('shelf.lead') : '')}</p>
+      ${books.length ? `<p class="shelf-lead">${esc(t('shelf.lead'))}</p>` : ''}
       ${books.length ? `<div class="books">${books.map((b) => bookCard(b)).join('')}</div>` : emptyHtml()}
     </div>`;
 }

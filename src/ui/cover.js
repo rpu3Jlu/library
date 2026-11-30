@@ -5,6 +5,7 @@
 import { escapeHtml as esc } from '../core/html.js';
 import { L } from '../i18n/index.js';
 import { getCoverUrl } from '../services/open-library/index.js';
+import { getArchiveCoverUrl } from '../services/internet-archive/index.js';
 import { genreIndex, bookTitle } from './book-view.js';
 
 // Цвет переплёта по разделу (порядок как в config/catalog.js); видно на корешке и на заглушке без снимка.
@@ -38,8 +39,14 @@ export function labelSize(title) {
 }
 
 function pagesOf(b) {
-  if (b.source === 'ol') return b.pages;
+  if (b.source !== 'local') return b.pages;
   return b.format === 'pdf' ? null : b.chapters.length * 40;
+}
+
+function coverUrl(b, size) {
+  if (b.source === 'ol') return getCoverUrl(b.coverId, size);
+  if (b.source === 'ia') return getArchiveCoverUrl(b.id);
+  return b.cover || null;
 }
 
 /**
@@ -52,7 +59,7 @@ export function coverHtml(b, { size = 'M', hint = '' } = {}) {
   const binding = BINDINGS[gi] || BINDING_FALLBACK;
   const title = shortTitle(bookTitle(b));
   const author = b.source === 'local' ? L(b.author) : b.authors[0] || '';
-  const url = b.source === 'ol' ? getCoverUrl(b.coverId, size) : b.cover || null;
+  const url = coverUrl(b, size);
   const img = url
     ? `<img class="cv-img" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
     : '';

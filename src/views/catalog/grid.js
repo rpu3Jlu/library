@@ -1,20 +1,21 @@
 /**
  * Сетка результатов поиска. Книги фонда находятся мгновенно и без сети, поэтому показываются сразу,
- * а Open Library догружается следом под скелетонами.
+ * а Open Library и Internet Archive догружаются следом под скелетонами.
  */
 import { ICONS } from '../../core/icons.js';
 import { $ } from '../../core/dom.js';
 import { escapeHtml as esc } from '../../core/html.js';
 import { formatNumber } from '../../core/format.js';
-import { activeQuery, toApiParams, useOl } from '../../core/url-state.js';
+import { activeQuery, toApiParams, useOl, useRemote } from '../../core/url-state.js';
 import { mergePage, hasMorePages } from '../../core/paging.js';
 import { SETTINGS } from '../../config/catalog.js';
 import { t } from '../../i18n/index.js';
-import { searchBooks, isAbortError } from '../../services/open-library/index.js';
+import { isAbortError } from '../../services/open-library/index.js';
+import { searchRemote } from '../../services/remote-search.js';
 import { bookCard, skeletonCards } from '../../ui/book-card.js';
 import { setSearchContext } from '../../ui/search-context.js';
 import { stateHtml, alertHtml, errorText } from '../../ui/state-block.js';
-import { el, catalog, freshResults, searchLocal } from './state.js';
+import { el, catalog, freshResults, searchLocal, remoteName } from './state.js';
 import { activeFilterCount } from './controls.js';
 
 const SUGGEST_COUNT = 6;
@@ -31,13 +32,13 @@ function startSearch(s, fromTyping) {
   const q = activeQuery(s);
   const local = searchLocal(s);
   setSearchContext(local.context, local.matched);
-  const olUsed = useOl(s);
+  const remoteUsed = useRemote(s);
   catalog.mode = 'grid';
-  catalog.results = freshResults({ local: local.books, ctx: local, loading: olUsed, olUsed });
+  catalog.results = freshResults({ local: local.books, ctx: local, loading: remoteUsed, remoteUsed });
   renderGrid();
   if (!fromTyping) return;
-  if (!olUsed || catalog.results.local.length) suggest(q, local.books, local.books.length, local);
-  if (olUsed) catalog.box.setLoading(true);
+  if (!remoteUsed || catalog.results.local.length) suggest(q, local.books, local.books.length, local);
+  if (remoteUsed) catalog.box.setLoading(true);
 }
 
 function onSearchError(err, append, fromTyping) {
@@ -70,11 +71,11 @@ export async function runSearch({ append = false, fromTyping = false } = {}) {
     renderMore();
   } else {
     startSearch(s, fromTyping);
-    if (!useOl(s)) return;
+    if (!useRemote(s)) return;
   }
 
   try {
-    const res = await searchBooks(toApiParams(s, page), { signal: controller.signal });
+    const res = await searchRemote(toApiParams(s, page), s.src, { signal: controller.signal });
     if (controller !== catalog.controller) return;
     const r = catalog.results;
     const merged = mergePage(r, res, page, append);
@@ -92,7 +93,7 @@ export async function runSearch({ append = false, fromTyping = false } = {}) {
 
 function emptyHtml(s, r) {
   const actions = [];
-  if (s.full && r.olUsed) {
+  if (s.full && useOl(s)) {
     actions.push({ label: t('empty.fullOff'), attrs: 'data-cat="full-off"', primary: true, icon: 'lock' });
   }
   if (activeFilterCount(s))
@@ -115,12 +116,12 @@ function emptyHtml(s, r) {
 function resultsHtml(s, r, q, total) {
   let html = '';
   if (r.error) html += alertHtml('error', t('err.partial') + ' ' + errorText(r.error), retryButton());
-  if (r.olUsed && s.full && r.numFound < SETTINGS.pageSize && !r.error) {
+  if (useOl(s) && s.full && r.numFound < SETTINGS.pageSize && !r.error) {
     const showAll = `<button type="button" class="btn btn-outline btn-sm" data-cat="full-off">${esc(t('res.showAll'))}</button>`;
     html += alertHtml('info', t('res.fullNote'), showAll);
   }
-  const split = r.olUsed
-    ? t('res.split', { a: formatNumber(r.local.length), b: formatNumber(r.numFound) })
+  const split = r.remoteUsed
+    ? t('res.split', { a: formatNumber(r.local.length), src: remoteName(s), b: formatNumber(r.numFound) })
     : t('src.local') + (q && r.local.length ? ' · ' + t('search.inText') : '');
   const cards = r.local
     .concat(r.docs)
@@ -142,7 +143,7 @@ export function renderGrid() {
   el.catBody.setAttribute('aria-busy', String(r.loading));
 
   let html = '';
-  if (s.lang === 'uzb' && r.olUsed) html += alertHtml('info', t('res.uzbNote'));
+  if (s.lang === 'uzb' && useOl(s)) html += alertHtml('info', t('res.uzbNote'));
   if (s.type && s.src !== 'local') html += alertHtml('info', t('f.typeNote'));
 
   const failed = r.error && !r.local.length;

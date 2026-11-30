@@ -3,13 +3,14 @@ import { oneIssuePerJournal } from '../core/journals.js';
 import { $ } from '../core/dom.js';
 import { escapeHtml as esc } from '../core/html.js';
 import { ICONS } from '../core/icons.js';
-import { DEFAULT_STATE, buildHash, normalizeState, toApiParams, useOl } from '../core/url-state.js';
+import { DEFAULT_STATE, buildHash, normalizeState, toApiParams, useRemote } from '../core/url-state.js';
 import { GENRES } from '../config/catalog.js';
 import { t, has, L, getLang, genreName, subjectLabel } from '../i18n/index.js';
 import { localBooks } from '../services/local-library.js';
 import { localSearch } from '../services/search/local-search.js';
 import { searchEngine } from '../services/search/engine.js';
-import { searchBooks, isAbortError } from '../services/open-library/index.js';
+import { isAbortError } from '../services/open-library/index.js';
+import { searchRemote } from '../services/remote-search.js';
 import { bookCard } from '../ui/book-card.js';
 import { bookHref, bookTitle } from '../ui/book-view.js';
 import { coverHtml } from '../ui/cover.js';
@@ -131,7 +132,7 @@ export function renderHome() {
     ).join('');
 }
 
-/** Поиск на главной: книги фонда показываются сразу, Open Library — следом; Enter ведёт в каталог. */
+/** Поиск на главной: книги фонда показываются сразу, онлайн-источники — следом; Enter ведёт в каталог. */
 export function initHeroSearch() {
   let controller = null;
   const box = createSearchBox($('#heroSearch'), {
@@ -151,11 +152,11 @@ export function initHeroSearch() {
       const local = found.books;
       setSearchContext(found.context, found.matched);
       if (local.length) box.showResults(local.slice(0, SUGGEST_COUNT), local.length, q, found);
-      if (!useOl(state)) return;
+      if (!useRemote(state)) return;
       box.setLoading(true);
       try {
         // Те же параметры, что у каталога: после Enter каталог возьмёт ответ из кэша, без второго запроса.
-        const res = await searchBooks(toApiParams(state, 1), { signal: mine.signal });
+        const res = await searchRemote(toApiParams(state, 1), state.src, { signal: mine.signal });
         box.showResults(
           local.concat(res.docs).slice(0, SUGGEST_COUNT),
           local.length + res.numFound,

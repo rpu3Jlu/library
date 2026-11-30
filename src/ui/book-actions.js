@@ -39,11 +39,19 @@ function localActions(b) {
   return html;
 }
 
+/**
+ * У книг Open Library PDF в Internet Archive почти всегда есть, у произвольной записи архива — не всегда,
+ * поэтому для неё вместо «Скачать PDF» ведём на страницу записи: там все форматы, что есть.
+ */
 function fullActions(b) {
   const ia = firstIa(b);
   const read = button('btn-red', `#/read/ia/${encodeURIComponent(ia)}`, '', ICONS.book, t('act.readFree'));
   const links = getArchiveLinks(ia);
-  return links ? read + button('btn-outline', links.pdf, externalAttrs, ICONS.download, t('act.pdf')) : read;
+  if (!links) return read;
+  if (b.source === 'ia') {
+    return read + button('btn-outline', links.details, externalAttrs, ICONS.external, t('act.archive'));
+  }
+  return read + button('btn-outline', links.pdf, externalAttrs, ICONS.download, t('act.pdf'));
 }
 
 export function actionsHtml(b) {

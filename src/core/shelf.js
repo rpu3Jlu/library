@@ -1,6 +1,6 @@
 /**
  * «Моя полка» — отложенные книги, хранятся в браузере (аккаунтов на сайте нет).
- * У книг Open Library сохраняется снимок данных: полка должна открываться без сети и без повторных
+ * У книг Open Library и Internet Archive сохраняется снимок данных: полка должна открываться без сети и без повторных
  * запросов к API. Книги фонда хранятся по uid — их данные всегда есть в бандле.
  */
 import { store } from './storage.js';
@@ -9,11 +9,17 @@ const KEY = 'eb-shelf';
 const LIMIT = 200; // защита от разрастания localStorage
 const listeners = new Set();
 
-/** Поля книги Open Library, которых хватает, чтобы нарисовать карточку и страницу книги. */
-const OL_FIELDS = ['source', 'uid', 'key', 'title', 'authors', 'year', 'coverId', 'subjects', 'languages', 'editionCount', 'pages', 'access', 'ia']; // prettier-ignore
+/** Поля онлайн-книги, которых хватает, чтобы нарисовать карточку и страницу книги. */
+// prettier-ignore
+const SNAPSHOT_FIELDS = {
+  ol: ['source', 'uid', 'key', 'title', 'authors', 'year', 'coverId', 'subjects', 'languages', 'editionCount', 'pages', 'access', 'ia'],
+  ia: ['source', 'uid', 'id', 'title', 'authors', 'year', 'subjects', 'languages', 'pages', 'access', 'ia'],
+};
 
-const snapshot = (book) =>
-  book.source === 'ol' ? Object.fromEntries(OL_FIELDS.map((f) => [f, book[f]])) : null;
+function snapshot(book) {
+  const fields = SNAPSHOT_FIELDS[book.source];
+  return fields ? Object.fromEntries(fields.map((f) => [f, book[f]])) : null;
+}
 
 function read() {
   const list = store.get(KEY, []);

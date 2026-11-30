@@ -69,3 +69,12 @@ export function clearCache() {
   memory.clear();
   clearSession();
 }
+
+/** Ответ из кэша или из сети; кладётся уже обработанный результат — повторно разбирать сырой JSON незачем. */
+export async function cached(key, load) {
+  const hit = readCache(key);
+  if (hit !== undefined) return hit;
+  const value = await load();
+  writeCache(key, value);
+  return value;
+}

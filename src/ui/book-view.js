@@ -1,5 +1,5 @@
 /**
- * Книги фонда и книги Open Library устроены по-разному. Эти функции дают единый взгляд на книгу,
+ * Книги фонда, Open Library и Internet Archive устроены по-разному. Эти функции дают единый взгляд на книгу,
  * чтобы карточки, окно и читалка не ветвились по источнику в каждом шаблоне.
  */
 import { GENRES } from '../config/catalog.js';
@@ -57,7 +57,7 @@ export const hitPos = (b, n) => (b.format === 'pdf' ? n : n - 1);
  * Адрес страницы книги. Ключ Open Library «/works/OL123W» укорачивается до «OL123W»:
  * так ссылка читается и не содержит лишних слэшей.
  */
-export const bookHref = (b) =>
-  b.source === 'local'
-    ? `#/book/local/${encodeURIComponent(b.id)}`
-    : `#/book/ol/${encodeURIComponent(b.key.replace('/works/', ''))}`;
+export function bookHref(b) {
+  if (b.source === 'ol') return `#/book/ol/${encodeURIComponent(b.key.replace('/works/', ''))}`;
+  return `#/book/${b.source === 'ia' ? 'ia' : 'local'}/${encodeURIComponent(b.id)}`;
+}

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { mergePage, hasMorePages, MAX_PAGE } from '../../src/core/paging.js';
 
-const doc = (n) => ({ key: `/works/OL${n}W` });
+const doc = (n) => ({ key: `/works/OL${n}W`, uid: `ol:/works/OL${n}W` });
 
 describe('mergePage', () => {
   it('новый поиск заменяет список', () => {

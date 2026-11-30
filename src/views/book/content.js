@@ -7,7 +7,7 @@ import { ICONS } from '../../core/icons.js';
 import { escapeHtml as esc } from '../../core/html.js';
 import { buildHash } from '../../core/url-state.js';
 import { t, L, genreName, languageName, subjectLabel } from '../../i18n/index.js';
-import { getOpenLibraryUrl } from '../../services/open-library/index.js';
+import { getArchiveLinks, getOpenLibraryUrl } from '../../services/open-library/index.js';
 import { searchEngine } from '../../services/search/engine.js';
 import * as view from '../../ui/book-view.js';
 import { actionsHtml } from '../../ui/book-actions.js';
@@ -67,7 +67,7 @@ function metaHtml(b) {
   );
 }
 
-/** details: null | 'loading' | { error } | ответ getBookDetails — только для книг Open Library. */
+/** details: null | 'loading' | { error } | { description } — для онлайн-книг описание догружается. */
 function descHtml(b, details) {
   if (b.source === 'local') return `<p>${esc(L(b.description))}</p>`;
   if (details === 'loading') {
@@ -135,12 +135,23 @@ function tocHtml(b) {
 /** Одна честная фраза о том, что доступно: целиком, фрагмент или только сведения. */
 function availabilityText(b) {
   if (view.isPdfBook(b)) return t('note.localPdf', { n: b.pageCount });
+  if (b.source === 'ia') return t('note.ia');
   return t('note.' + view.accessKind(b));
 }
 
 function shelfButton(b, onShelf) {
   const label = t(onShelf ? 'shelf.remove' : 'shelf.add');
   return `<button type="button" class="btn btn-outline" data-bp="shelf" aria-pressed="${onShelf}">${ICONS.bookmark}<span>${esc(label)}</span></button>`;
+}
+
+/** Ссылка «Источник данных» — туда, откуда взяты сведения о книге. */
+function sourceHtml(b) {
+  let href = null;
+  if (b.source === 'ol') href = getOpenLibraryUrl(b.key);
+  else if (b.source === 'ia') href = (getArchiveLinks(b.id) || {}).details;
+  if (!href) return '';
+  const label = t(b.source === 'ia' ? 'md.sourceIa' : 'md.source');
+  return `<p class="bp-source"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></p>`;
 }
 
 function crumbsHtml(b) {
@@ -160,10 +171,7 @@ export function bookPageHtml(b, { hint = '', details = null, onShelf = false } =
   // У изданий редакции автор и издатель совпадают — вторая строка повторила бы первую.
   const same = (a, b2) => a.trim().toLowerCase() === b2.trim().toLowerCase();
   const publisher = b.publisher && !same(b.publisher, authors) ? b.publisher : '';
-  const source =
-    b.source === 'ol'
-      ? `<p class="bp-source"><a href="${esc(getOpenLibraryUrl(b.key))}" target="_blank" rel="noopener noreferrer">${esc(t('md.source'))}</a></p>`
-      : '';
+  const source = sourceHtml(b);
   return `<div class="container bp">
       ${crumbsHtml(b)}
       <div class="bp-grid">

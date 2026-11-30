@@ -5,6 +5,7 @@
  *   #/genre/<id>?…         раздел
  *   #/book/local/<id>      страница книги фонда
  *   #/book/ol/<OL…W>       страница книги Open Library
+ *   #/book/ia/<id>         страница книги Internet Archive
  *   #/shelf                моя полка
  *   #/read/local/<id>/<n>  читалка: книга фонда, глава (с 0) или страница (с 1)
  *   #/read/ia/<id>         читалка: полная книга Internet Archive
@@ -113,7 +114,7 @@ export function route() {
     const state = stateFromRoute(parts, params);
     showCatalog(state);
     setActiveNav(state.genre || 'books');
-  } else if (parts[0] === 'book' && (parts[1] === 'local' || parts[1] === 'ol')) {
+  } else if (parts[0] === 'book' && ['local', 'ol', 'ia'].includes(parts[1])) {
     return routeBook(parts); // промис: переход экрана ждёт, пока страница книги нарисуется
   } else if (parts[0] === 'shelf') {
     showView('shelf');

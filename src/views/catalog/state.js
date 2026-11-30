@@ -3,7 +3,7 @@
  * (элементы управления, сетка результатов, полки), а циклические импорты между ними недопустимы.
  */
 import { DEFAULT_STATE } from '../../core/url-state.js';
-import { getLang, L } from '../../i18n/index.js';
+import { t, getLang, L } from '../../i18n/index.js';
 import { localBooks } from '../../services/local-library.js';
 import { localSearch } from '../../services/search/local-search.js';
 import { searchEngine } from '../../services/search/engine.js';
@@ -34,7 +34,7 @@ export function freshResults(patch = {}) {
     error: null,
     loadingMore: false,
     moreError: null,
-    olUsed: true,
+    remoteUsed: true, // ищем ли в Open Library / Internet Archive
     ...patch,
   };
 }
@@ -42,3 +42,6 @@ export function freshResults(patch = {}) {
 /** Поиск по фонду с текущим языком интерфейса (от него зависит сортировка по названию). */
 export const searchLocal = (s) =>
   localSearch(s, localBooks(), searchEngine, { titleOf: (b) => L(b.title), locale: getLang() });
+
+/** Подпись онлайн-части выдачи: один источник или оба сразу. */
+export const remoteName = (s) => t(s.src ? 'src.' + s.src : 'src.remote');

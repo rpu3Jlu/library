@@ -1,7 +1,7 @@
 /**
- * Страница книги: #/book/local/<id> и #/book/ol/<OL…W>.
+ * Страница книги: #/book/local/<id>, #/book/ol/<OL…W> и #/book/ia/<id>.
  * У книги есть свой адрес — ссылкой можно поделиться, «Назад» возвращает в каталог на то же место.
- * Книгу Open Library по прямой ссылке ищем в реестре (уже показана), на полке (снимок) или запрашиваем.
+ * Онлайн-книгу по прямой ссылке ищем в реестре (уже показана), на полке (снимок) или запрашиваем.
  */
 import { $ } from '../../core/dom.js';
 import { escapeHtml as esc } from '../../core/html.js';
@@ -9,7 +9,9 @@ import { getBook } from '../../core/registry.js';
 import { shelf } from '../../core/shelf.js';
 import { t, onLangChange } from '../../i18n/index.js';
 import { findLocalBook, localBooks } from '../../services/local-library.js';
-import { findWork, getBookDetails, isAbortError, searchBooks } from '../../services/open-library/index.js';
+import { findWork, getBookDetails, isAbortError, isValidIaId } from '../../services/open-library/index.js';
+import { getArchiveItem } from '../../services/internet-archive/index.js';
+import { searchRemote } from '../../services/remote-search.js';
 import { bookCard, skeletonCards } from '../../ui/book-card.js';
 import { enhanceHScroll, hsButtons } from '../../ui/h-scroll.js';
 import { nameCover } from '../../ui/motion.js';
@@ -39,14 +41,21 @@ function render({ focus = false } = {}) {
 /** uid книги на странице — чтобы при возврате обложка «вернулась» в свою карточку. */
 export const currentBookUid = () => (page.book ? page.book.uid : null);
 
-/** Описание книги Open Library — отдельный запрос; страница показывается сразу, текст догружается. */
+/** Описание онлайн-книги в поиске не приходит; ответ кэшируется, поэтому для книги по ссылке запрос один. */
+async function fetchDetails(b, signal) {
+  if (b.source === 'ol') return getBookDetails(b.key, { signal });
+  const item = await getArchiveItem(b.id, { signal });
+  return { description: item ? item.description : '' };
+}
+
+/** Описание — отдельный запрос: страница показывается сразу, текст догружается. */
 async function loadDetails() {
   const b = page.book;
-  if (b.source !== 'ol') return;
+  if (b.source === 'local') return;
   page.details = 'loading';
   render();
   try {
-    page.details = await getBookDetails(b.key, { signal: page.controller.signal });
+    page.details = await fetchDetails(b, page.controller.signal);
   } catch (err) {
     if (isAbortError(err)) return;
     page.details = { error: err };
@@ -54,7 +63,7 @@ async function loadDetails() {
   if (page.book === b) render();
 }
 
-/** Похожие: у фонда — книги того же раздела, у Open Library — по первой теме книги. */
+/** Похожие: у фонда — книги того же раздела, у онлайн-книг — по первой теме в том же источнике. */
 async function similarBooks(b, signal) {
   if (b.source === 'local') {
     return localBooks()
@@ -62,8 +71,9 @@ async function similarBooks(b, signal) {
       .slice(0, SIMILAR_LIMIT);
   }
   if (!b.subjects.length) return [];
-  const res = await searchBooks({ subject: b.subjects[0], limit: SIMILAR_LIMIT + 1 }, { signal });
-  return res.docs.filter((x) => x.key !== b.key).slice(0, SIMILAR_LIMIT);
+  const params = { subject: b.subjects[0], limit: SIMILAR_LIMIT + 1 };
+  const res = await searchRemote(params, b.source, { signal });
+  return res.docs.filter((x) => x.uid !== b.uid).slice(0, SIMILAR_LIMIT);
 }
 
 let similarFor = null;
@@ -82,7 +92,7 @@ async function renderSimilar() {
     paint(similarCache);
     return;
   }
-  if (b.source === 'ol') paint([]);
+  if (b.source !== 'local') paint([]);
   try {
     similarCache = await similarBooks(b, page.controller.signal);
     similarFor = b.uid;
@@ -92,12 +102,19 @@ async function renderSimilar() {
   }
 }
 
+function uidOf(kind, id) {
+  if (kind === 'local') return `local:${id}`;
+  return kind === 'ia' ? `ia:${id}` : `ol:/works/${id}`;
+}
+
 async function resolveBook(kind, id) {
   if (kind === 'local') return findLocalBook(id);
-  const key = '/works/' + id;
-  const uid = 'ol:' + key;
+  if (kind === 'ia' && !isValidIaId(id)) return null;
+  const uid = uidOf(kind, id);
   const known = getBook(uid) || (shelf.items().find((item) => item.uid === uid) || {}).book;
-  return known || findWork(key, { signal: page.controller.signal });
+  if (known) return known;
+  const signal = page.controller.signal;
+  return kind === 'ia' ? getArchiveItem(id, { signal }) : findWork('/works/' + id, { signal });
 }
 
 /** Вызывается роутером. @returns {Promise<boolean>} false — книги нет, роутер уводит в каталог */
@@ -105,7 +122,7 @@ export async function showBook(kind, id) {
   if (page.controller) page.controller.abort();
   page.controller = new AbortController();
   const signal = page.controller.signal;
-  const uid = kind === 'local' ? `local:${id}` : `ol:/works/${id}`;
+  const uid = uidOf(kind, id);
   if (!page.book || page.book.uid !== uid) {
     page.root.innerHTML = `<div class="container bp"><div class="books">${skeletonCards(1)}</div></div>`;
   }

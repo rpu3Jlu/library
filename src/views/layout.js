@@ -22,8 +22,25 @@ export function setActiveNav(key) {
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   };
-  $$('#nav a').forEach((a) => mark(a, a.dataset.nav === key));
+  $$('#nav a').forEach((a) => mark(a, a.dataset.nav === (isGenre ? 'books' : key)));
   $$('.tabbar a').forEach((a) => mark(a, a.dataset.nav === tabKey));
+  moveNavIndicator();
+}
+
+/**
+ * Подложка под активным пунктом меню — один элемент на всё меню: при переходе она переезжает
+ * к новому пункту, а не пропадает в одном месте и появляется в другом. Первый раз встаёт без анимации.
+ */
+export function moveNavIndicator() {
+  const ind = $('#nav .nav-ind');
+  if (!ind) return;
+  const active = $('#nav a.active');
+  const visible = Boolean(active && active.offsetWidth);
+  ind.classList.toggle('on', visible);
+  if (!visible) return;
+  ind.style.setProperty('--x', `${active.offsetLeft}px`);
+  ind.style.setProperty('--w', `${active.offsetWidth}px`);
+  if (!ind.classList.contains('ready')) requestAnimationFrame(() => ind.classList.add('ready'));
 }
 
 /** Счётчик книг на полке в меню и во вкладке; пустая полка — без нуля. */
@@ -39,14 +56,16 @@ export function closeMenu() {
   $('#burger').setAttribute('aria-expanded', 'false');
 }
 
-/** Пункты меню и подвала строятся из config/catalog.js: новый раздел появляется сам. */
+/**
+ * Меню — три пункта, как в прототипе: на главную ведёт логотип, разделы есть на главной и в фильтрах каталога.
+ * Список разделов в подвале строится из config/catalog.js: новый раздел появляется сам.
+ */
 export function renderNav() {
   const link = (href, key, label, icon) =>
     `<a href="${esc(href)}" data-nav="${esc(key)}">${ICONS[icon] || ''}<span>${esc(label)}</span></a>`;
   $('#nav').innerHTML =
-    link('#/', 'home', t('nav.home'), 'home') +
+    '<span class="nav-ind" aria-hidden="true"></span>' +
     link('#/books', 'books', t('nav.catalog'), 'grid') +
-    GENRES.map((g) => link(`#/genre/${g.id}`, g.id, genreName(g), g.icon)).join('') +
     `<a href="#/shelf" data-nav="shelf">${ICONS.bookmark}<span>${esc(t('nav.shelf'))}</span><span class="count" data-shelf-count hidden></span></a>` +
     `<a href="#/contacts" data-action="contacts" data-nav="contacts">${ICONS.phone}<span>${esc(t('nav.contacts'))}</span></a>`;
   setActiveNav(currentNav);
@@ -112,5 +131,8 @@ export function initLayout({ onContacts }) {
   window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 10), {
     passive: true,
   });
+  // Ширина пунктов меняется, когда догружается шрифт и когда меню появляется на широком экране.
+  window.addEventListener('resize', moveNavIndicator, { passive: true });
+  if (document.fonts) document.fonts.ready.then(moveNavIndicator);
   $('#year').textContent = String(new Date().getFullYear());
 }

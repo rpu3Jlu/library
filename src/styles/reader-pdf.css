@@ -1,0 +1,192 @@
+/* Читалка, режим PDF: лента страниц, разворот и панель листания. Общая панель читалки — в reader.css. */
+/*
+ * Сетка: слева миниатюры (только в «Страницах» на широком экране), справа область чтения,
+ * под ней — панель листания. Панель стоит в своей строке, а не поверх страницы: так она
+ * никогда не закрывает скан.
+ */
+.rd-pdf {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  position: relative;
+}
+.rd-pages,
+.rd-flip,
+.rd-native {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  min-height: 0;
+}
+.rd-thumbs {
+  display: none;
+  grid-row: 1 / -1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: var(--s-4) var(--s-3);
+  background: var(--paper-2);
+}
+.thumb {
+  display: grid;
+  gap: var(--s-1);
+  width: 100%;
+  margin-bottom: var(--s-3);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+.thumb span {
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: var(--shadow-1);
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb:hover span {
+  box-shadow: 0 0 0 2px var(--fill-hover);
+}
+.thumb.active span {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.thumb.active small {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* Лента страниц — контейнер запроса: лист вписывается в её высоту без пересчёта в JS при ресайзе */
+.rd-pages {
+  position: relative;
+  overflow: hidden auto;
+  outline-offset: -2px;
+  container-type: size;
+}
+.rd-pages-inner {
+  /* высота, в которую помещается лист вместе с подписью и отступом ленты сверху и снизу */
+  --fit-h: calc(100cqh - 2 * var(--s-4) - 28px);
+  display: grid;
+  gap: var(--s-6);
+  padding: var(--s-4);
+}
+.pg {
+  width: min(100%, var(--pg-max, 100%));
+  margin: 0 auto;
+}
+/* «Целиком»: лист не шире окна и не выше его, как object-fit: contain для всей страницы */
+.rd-pages-inner.fit .pg {
+  width: min(100%, calc(var(--fit-h) / var(--r, 1.414)));
+}
+.pg-sheet {
+  aspect-ratio: 1 / var(--r, 1.414);
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--shadow-2);
+}
+.pg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pg figcaption {
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme='dark'] .pg-sheet,
+:root[data-theme='dark'] .thumb span {
+  filter: brightness(0.88);
+}
+.rd-native iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.rd-float {
+  grid-column: -2 / -1;
+  grid-row: 2;
+  justify-self: center;
+  position: relative;
+  z-index: 2; /* лист «Книги» пролетает под панелью, а не поверх неё */
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 var(--s-3) var(--s-3);
+  padding: var(--s-1);
+  background: var(--surface);
+  border-radius: var(--pill);
+  box-shadow: var(--shadow-1);
+  white-space: nowrap;
+}
+.rd-float button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--pill);
+  color: var(--ink-2);
+  transition:
+    background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out);
+}
+.rd-float button:hover:not(:disabled) {
+  background: var(--fill);
+  color: var(--ink);
+}
+.rd-float button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.rd-float button.fit[aria-pressed='true'] {
+  background: var(--fill);
+  color: var(--ink);
+}
+.rd-float #pgInfo {
+  min-width: 96px;
+  padding: 0 var(--s-1);
+  text-align: center;
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rd-float .sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--s-1);
+  background: var(--fill-hover);
+}
+/* На самых узких телефонах панель ужимается, чтобы не вылезти за край: масштаб там всё равно делают щипком */
+@media (max-width: 400px) {
+  .rd-float button {
+    width: 36px;
+    height: 36px;
+  }
+  .rd-float #pgInfo {
+    min-width: 0;
+  }
+}
+@media (max-width: 359px) {
+  .rd-float #zoomOut,
+  .rd-float #zoomIn,
+  .rd-float .sep {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .rd-pdf {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+  .rd-thumbs {
+    display: block;
+  }
+  .rd-pdf:has(.rd-thumbs[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

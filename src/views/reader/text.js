@@ -52,7 +52,7 @@ function navHtml(b, ch) {
     const next = esc(L(b.chapters[ch + 1].title));
     nav += `<a class="btn btn-red" href="${chapterHref(b, ch + 1)}"><span>${esc(t('rd.next'))}: ${next}</span>${ICONS.arrow}</a>`;
   } else {
-    nav += `<div class="rd-end"><b>🎓 ${esc(t('rd.end'))}</b><button type="button" class="btn btn-red btn-sm" data-rd="back">${esc(t('rd.back'))}</button></div>`;
+    nav += `<div class="rd-end"><b>${esc(t('rd.end'))}</b><button type="button" class="btn btn-red btn-sm" data-rd="back">${esc(t('rd.back'))}</button></div>`;
   }
   return nav;
 }

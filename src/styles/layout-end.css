@@ -1,50 +1,121 @@
 /* Контакты, подвал и общие анимации. */
 .contacts {
-  border-top: 1px solid var(--rule);
   outline: none;
 }
 .contact-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: var(--s-4);
 }
 .c-card {
-  padding: var(--s-5);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  padding: var(--s-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-1);
 }
-.c-card h3 {
-  font-size: var(--t-lg);
-  margin-bottom: var(--s-3);
+.c-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
 }
-.c-card dl {
+.c-city {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: var(--s-2) var(--s-4);
-  margin: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
-.c-card dt {
+.c-city svg {
+  width: 22px;
+  height: 22px;
+}
+.c-head h3 {
+  font-size: var(--t-lg);
+}
+.c-head p {
   color: var(--muted);
   font-size: var(--t-sm);
 }
-.c-card dd {
+.c-rows {
+  display: grid;
+  gap: var(--s-4);
+  list-style: none;
   margin: 0;
+  padding: 0;
+}
+.c-rows li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: start;
+}
+.c-ri {
+  display: grid;
+  place-items: center;
+  height: 1.6em; /* по высоте строки значения: иконка стоит напротив первой строки адреса */
+  margin-top: 1.1rem;
+  color: var(--muted);
+}
+.c-ri svg {
+  width: 18px;
+  height: 18px;
+}
+.c-rows small {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.c-rows div {
+  display: flex;
+  flex-direction: column;
   overflow-wrap: anywhere;
 }
-.c-card dd a {
-  text-decoration: underline;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: 3px;
+.c-rows a {
+  width: fit-content;
+  font-weight: 500;
+  transition: color var(--dur) var(--ease-out);
 }
-.c-card dd a:hover {
+.c-rows a:hover {
   color: var(--accent);
 }
 .map-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
-  margin-top: var(--s-4);
+  gap: var(--s-2) var(--s-5);
+  margin-top: auto;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--rule);
+}
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  transition: color var(--dur) var(--ease-out);
+}
+.map-link svg {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transition: transform 240ms var(--ease-out);
+}
+.map-link:hover {
+  color: var(--accent);
+}
+.map-link:hover svg {
+  transform: translate(2px, -2px);
 }
 @media (prefers-reduced-motion: no-preference) {
   .contacts-flash .c-card {
@@ -53,27 +124,39 @@
 }
 
 .ftr {
+  margin-top: var(--s-8);
   padding: var(--s-6) 0 var(--s-5);
-  background: var(--paper-2);
-  border-top: 1px solid var(--rule);
   color: var(--ink-2);
   font-size: var(--t-sm);
 }
+/* Линия над подвалом — по ширине текста, а не контейнера с полями. */
 .ftr-grid {
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--rule);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: var(--s-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--s-5) var(--s-7);
+}
+@media (min-width: 900px) {
+  .ftr-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  }
 }
 .ftr-name {
-  color: var(--ink);
   margin-bottom: var(--s-2);
+  color: var(--ink);
+  font: 800 var(--t-lg) / 1.2 var(--f-head);
+  letter-spacing: -0.02em;
 }
-.ftr-name b {
-  font-family: var(--f-head);
+.ftr-name span {
+  color: var(--muted);
 }
 .ftr-h {
   font-family: var(--f-ui);
-  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.6875rem;
   color: var(--muted);
   margin-bottom: var(--s-2);
 }
@@ -81,8 +164,9 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--s-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
 }
 .ftr a:hover {
   color: var(--accent);
@@ -90,10 +174,9 @@
   text-underline-offset: 3px;
 }
 .ftr-bottom {
-  margin-top: var(--s-5);
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--rule);
+  margin-top: var(--s-6);
   color: var(--muted);
+  font-size: var(--t-xs);
 }
 
 @keyframes spin {
@@ -108,6 +191,6 @@
 }
 @keyframes flash {
   from {
-    border-color: var(--ink-2);
+    border-color: var(--accent);
   }
 }

@@ -7,13 +7,17 @@
   flex-direction: column;
   background: var(--paper);
 }
+/* У html свой overflow-x, поэтому запрет прокрутки на body до окна не доходит: без этого справа
+   от читалки висит полоса прокрутки каталога, который под ней */
+html:has(.reader:not([hidden])) {
+  overflow: hidden;
+}
 .rd-bar {
   display: flex;
   align-items: center;
   gap: var(--s-2);
   min-height: 56px;
   padding: var(--s-1) var(--s-3);
-  border-bottom: 1px solid var(--rule);
   background: var(--paper);
 }
 .rd-title {
@@ -40,16 +44,16 @@
   align-items: center;
   gap: var(--s-1);
 }
+/* Переключатель режимов — капсула на мягкой подложке: выбранный режим приподнят белой «таблеткой» */
 .seg {
   display: flex;
   gap: 2px;
-  padding: 2px; /* кнопки не прилипают к рамке переключателя */
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  padding: 3px;
+  border-radius: var(--pill);
+  background: var(--fill);
 }
 .seg button {
-  border-radius: 4px;
+  border-radius: var(--pill);
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
@@ -57,14 +61,21 @@
   padding: 0 var(--s-3);
   font-size: var(--t-sm);
   color: var(--ink-2);
+  transition:
+    background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out);
+}
+.seg button:hover:not([aria-pressed='true']) {
+  color: var(--ink);
 }
 .seg button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(var(--shade) / 14%);
 }
 .rd-progress {
   height: 3px;
-  background: var(--rule);
+  background: var(--fill);
 }
 .rd-progress span {
   display: block;
@@ -123,7 +134,7 @@
 .rd-toc a.active {
   background: var(--surface);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .rd-toc i {
   font-style: normal;
@@ -206,155 +217,6 @@
   }
 }
 
-/* ---------- PDF ---------- */
-.rd-pdf {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  position: relative;
-}
-.rd-thumbs {
-  display: none;
-  overflow-y: auto;
-  padding: var(--s-4) var(--s-3);
-  border-right: 1px solid var(--rule);
-  background: var(--paper-2);
-}
-.rd-thumbs .rd-side-h {
-  font-family: var(--f-ui);
-  font-size: var(--t-sm);
-  color: var(--muted);
-  margin-bottom: var(--s-3);
-}
-.thumb {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  margin-bottom: var(--s-3);
-  text-align: center;
-  color: var(--muted);
-  font-size: var(--t-xs);
-}
-.thumb span {
-  display: block;
-  overflow: hidden;
-  border: 2px solid transparent;
-  border-radius: 3px;
-  background: #fff;
-}
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.thumb.active span {
-  border-color: var(--ink);
-}
-.thumb.active small {
-  color: var(--ink);
-  font-weight: 700;
-}
-.rd-pages {
-  overflow: auto;
-  outline-offset: -2px;
-}
-.rd-pages-inner {
-  display: grid;
-  gap: var(--s-5);
-  padding: var(--s-5) var(--s-3) 96px;
-}
-.pg {
-  width: 100%;
-  max-width: var(--pg-max, 100%);
-  margin: 0 auto;
-  background: #fff;
-  box-shadow: var(--shadow-1);
-  border: 1px solid var(--rule);
-}
-.pg img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.pg figcaption {
-  padding: var(--s-1) 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: var(--t-xs);
-  background: var(--paper);
-}
-.rd-native {
-  position: absolute;
-  inset: 0;
-}
-.rd-native iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-.rd-float {
-  position: absolute;
-  left: 50%;
-  bottom: var(--s-4);
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: var(--s-1);
-  background: var(--surface);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-2);
-  white-space: nowrap;
-}
-.rd-float button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  color: var(--ink-2);
-}
-.rd-float button:hover:not(:disabled) {
-  background: var(--paper-2);
-  color: var(--ink);
-}
-.rd-float button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.rd-float button.fit[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
-}
-.rd-float #pgInfo {
-  min-width: 96px;
-  text-align: center;
-  font-size: var(--t-sm);
-  font-variant-numeric: tabular-nums;
-}
-.rd-float .sep {
-  width: 1px;
-  height: 24px;
-  margin: 0 var(--s-1);
-  background: var(--rule);
-}
-@media (min-width: 900px) {
-  .rd-pdf {
-    grid-template-columns: 150px minmax(0, 1fr);
-  }
-  .rd-thumbs {
-    display: block;
-  }
-  .rd-thumbs[hidden] + .rd-pages,
-  .rd-pdf:has(.rd-thumbs[hidden]) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .rd-float {
-    left: calc(50% + 75px);
-  }
-}
-
 /* ---------- Internet Archive ---------- */
 .rd-frame {
   flex: 1;
@@ -392,8 +254,13 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  padding: var(--s-2) var(--s-4);
-  border-top: 1px solid var(--rule);
+  justify-content: center;
+  padding: 0 var(--s-4) var(--s-3);
   color: var(--muted);
   font-size: var(--t-xs);
+}
+/* Под окном просмотрщика записке нужен воздух сверху; под панелью листания он уже есть */
+.rd-frame:not([hidden]) + .rd-foot,
+.rd-pdf:has(> .rd-native:not([hidden])) ~ .rd-foot {
+  padding-top: var(--s-2);
 }

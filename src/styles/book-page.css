@@ -16,11 +16,17 @@
 }
 .bp-info {
   min-width: 0;
-  max-width: 760px;
+  padding: clamp(20px, 4vw, 44px);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
 }
+/* Название — книжным шрифтом, как на титуле: интерфейс говорит Manrope, книга — PT Serif. */
 .bp-title {
-  font-size: var(--t-xl);
-  margin-top: var(--s-1);
+  margin-top: var(--s-2);
+  font: 700 clamp(1.875rem, 1.3rem + 2.4vw, 3.25rem) / 1.12 var(--f-read);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
   outline: none;
 }
 .bp-authors {
@@ -36,22 +42,22 @@
   max-width: var(--measure);
 }
 .bp-similar {
-  margin-top: var(--s-7);
-  padding-top: var(--s-6);
-  border-top: 1px solid var(--rule);
+  margin-top: var(--s-8);
 }
 .bp-similar h2 {
-  font-size: var(--t-lg);
-  margin-bottom: var(--s-4);
+  font-size: var(--t-xl);
+  margin-bottom: var(--s-5);
 }
 .bp-meta {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
-  gap: var(--s-3);
-  margin: var(--s-4) 0;
-  padding: var(--s-3) 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--s-2);
+  margin: var(--s-5) 0;
+}
+.bp-meta > * {
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius);
+  background: var(--fill);
 }
 .bp-meta small {
   display: block;
@@ -60,10 +66,8 @@
 }
 .bp-meta b {
   display: block;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .bp-actions {
   display: flex;
@@ -71,14 +75,25 @@
   gap: var(--s-2);
   margin: var(--s-4) 0;
 }
+/* На телефоне кнопки — ровная сетка 2×2 на всю ширину, а не рассыпанные по строкам капсулы. */
+@media (max-width: 559px) {
+  .bp-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-actions .btn {
+    padding-inline: var(--s-3);
+  }
+}
 .bp-section {
   margin-top: var(--s-5);
 }
 .bp-section h3 {
-  font-family: var(--f-ui);
-  font-size: var(--t-sm);
-  color: var(--muted);
   margin-bottom: var(--s-2);
+  color: var(--muted);
+  font: 600 0.6875rem / 1.4 var(--f-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .bp-desc {
   display: grid;
@@ -99,7 +114,7 @@
 .bp-toggle {
   margin-top: var(--s-2);
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 .bp-hits {
   list-style: none;
@@ -112,21 +127,22 @@
   display: grid;
   gap: 2px;
   padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
+  background: var(--fill);
   font-size: var(--t-sm);
   color: var(--ink-2);
+  transition: background-color var(--dur) var(--ease-out);
 }
 .bp-hits a:hover {
-  border-color: var(--rule-strong);
+  background: var(--fill-hover);
 }
 .bp-hits b {
   color: var(--ink);
 }
 .bp-pages {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: var(--s-2);
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--s-3);
 }
 .bp-pages a {
   display: grid;
@@ -138,9 +154,10 @@
 .bp-thumb {
   display: block;
   overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
+  border-radius: 4px;
   background: #fff;
+  box-shadow: var(--shadow-cover);
+  transition: transform 420ms var(--ease-spring);
 }
 .bp-thumb img {
   width: 100%;
@@ -148,7 +165,7 @@
   object-fit: cover;
 }
 .bp-pages a:hover .bp-thumb {
-  border-color: var(--ink-2);
+  transform: translateY(-4px);
 }
 .bp-toc {
   margin: 0;
@@ -177,14 +194,16 @@
   gap: var(--s-2);
 }
 .bp-subjects a {
-  padding: 2px var(--s-2);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
+  padding: 4px var(--s-3);
+  border-radius: var(--pill);
+  background: var(--fill);
   font-size: var(--t-sm);
   color: var(--ink-2);
+  transition: background-color var(--dur) var(--ease-out);
 }
 .bp-subjects a:hover {
-  border-color: var(--ink-2);
+  background: var(--fill-hover);
+  color: var(--ink);
 }
 .bp-source {
   display: flex;
@@ -200,8 +219,8 @@
 }
 @media (min-width: 760px) {
   .bp-grid {
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: var(--s-7);
+    grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
     align-items: start;
   }
   .bp-cover {

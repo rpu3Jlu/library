@@ -12,14 +12,16 @@ import { t, L } from '../../i18n/index.js';
 import { hasPageImages, hitLabel, localPdf, pageImage } from '../../ui/book-view.js';
 import { el, reader, ZOOMS, DEFAULT_ZOOM } from './state.js';
 import { mountFlip, unmountFlip, flipActive, flipGo, flipStep, flipUi } from './flip-view.js';
+import { BOOK_FIRST_QUERY, pickView } from './view-mode.js';
 
 const PAGE_WIDTH_PX = 820; // ширина страницы при масштабе 100 %
-const PAGE_TOP_GAP = 16;
+const PAGE_TOP_GAP = 16; // совпадает с отступом ленты сверху (--s-4 в reader.css): страница встаёт ровно в окно
 
 function figureHtml(b, p, n) {
   const lazy = p > 2 ? 'loading="lazy"' : ''; // первые страницы видны сразу — их не откладываем
-  return `<figure class="pg" id="pg-${p}" data-page="${p}" style="aspect-ratio:1/${b.ratios[p - 1]}">
-        <img src="${esc(pageImage(b, p))}" alt="${esc(L(b.title))} — ${esc(hitLabel(b, p))}" ${lazy} decoding="async">
+  // --r — пропорция листа: по ней CSS вписывает страницу в высоту окна, не дожидаясь загрузки картинки.
+  return `<figure class="pg" id="pg-${p}" data-page="${p}" style="--r:${b.ratios[p - 1]}">
+        <div class="pg-sheet"><img src="${esc(pageImage(b, p))}" alt="${esc(L(b.title))} — ${esc(hitLabel(b, p))}" ${lazy} decoding="async"></div>
         <figcaption>${p} / ${n}</figcaption></figure>`;
 }
 
@@ -69,9 +71,12 @@ function setCurrentPage(page) {
 
 /** Режим, который реально показан: без картинок страниц остаётся только PDF, без файла — только картинки. */
 export function activeView(b = reader.book) {
-  if (!hasPageImages(b)) return 'pdf';
-  if (!localPdf(b) && reader.view === 'pdf') return 'pages';
-  return reader.view;
+  return pickView({
+    saved: reader.view,
+    hasImages: hasPageImages(b),
+    hasPdf: Boolean(localPdf(b)),
+    wide: matchMedia(BOOK_FIRST_QUERY).matches,
+  });
 }
 
 /** В «Книге» листают разворотами, поэтому шаг берёт сама книга, а не номер страницы ± 1. */
@@ -132,9 +137,10 @@ export function goPage(page) {
   else scrollToPage(p);
 }
 
+/** «Целиком» вписывает каждую страницу в окно (CSS считает по высоте), масштаб задаёт ширину в пикселях. */
 function applyZoom(keepPage = true) {
-  const max = reader.fit ? '100%' : Math.round(ZOOMS[reader.zoom] * PAGE_WIDTH_PX) + 'px';
-  el.rdPagesInner.style.setProperty('--pg-max', max);
+  el.rdPagesInner.classList.toggle('fit', reader.fit);
+  el.rdPagesInner.style.setProperty('--pg-max', Math.round(ZOOMS[reader.zoom] * PAGE_WIDTH_PX) + 'px');
   el.zoomFit.setAttribute('aria-pressed', String(reader.fit));
   el.zoomOut.disabled = !reader.fit && reader.zoom <= 0;
   el.zoomIn.disabled = !reader.fit && reader.zoom >= ZOOMS.length - 1;

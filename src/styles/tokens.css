@@ -7,23 +7,25 @@
  * (проверяется тестом tests/unit/contrast.test.js).
  */
 :root {
-  /* Поверхности */
-  --paper: #f5f6f7; /* фон страницы */
-  --paper-2: #eaecef; /* второстепенные полосы: шапка каталога, подвал */
+  /* Поверхности: тёплая бумага и белые карточки — сайт выглядит как библиотека, а не как панель управления */
+  --paper: #efefeb; /* фон страницы */
+  --paper-2: #e7e6e1; /* второстепенные полосы */
   --surface: #ffffff; /* карточки, окна */
-  --rule: #d8dce1; /* тонкие линии и рамки */
-  --rule-strong: #b4bac2;
+  --fill: #e4e4df; /* подложка активного пункта, чипов, мягких кнопок */
+  --fill-hover: #d9d9d3;
+  --rule: #deded8; /* тонкие линии — только там, где без них не понять границу */
+  --rule-strong: #bdbdb4;
 
   /* Текст */
-  --ink: #1b1d21;
-  --ink-2: #40454d; /* второстепенный текст */
-  --muted: #5a606a; /* подписи, метаданные */
+  --ink: #181816;
+  --ink-2: #4c4c47; /* второстепенный текст */
+  --muted: #5f5f59; /* подписи, метаданные */
 
-  /* Акцент */
-  --accent: #a4162c; /* ссылки и выделение на бумаге */
-  --accent-fill: #a4162c; /* фон главной кнопки */
-  --accent-on: #ffffff; /* текст на акцентном фоне */
-  --accent-soft: #f6e1e4; /* фон подсветки найденного слова, активного пункта */
+  /* Акцент — кирпичный красный СПбГУ: ссылки, выделение, знак в шапке */
+  --accent: #9f2d20;
+  --accent-fill: #9f2d20;
+  --accent-on: #ffffff;
+  --accent-soft: #f3e3df; /* фон подсветки найденного слова, выбранного фильтра */
   --focus: #1f5fbf; /* синий фокус отличим от красного акцента и виден на любом фоне */
 
   /* Цвета заглушек обложек по разделам (порядок как в config/catalog.js) */
@@ -36,9 +38,9 @@
   --cv-x-bg: #e7e3dc;
   --cv-x-ink: #3f3a33;
 
-  /* Шрифты: ParaType делали PT Sans и PT Serif под кириллицу — подходят и для узбекской латиницы */
-  --f-ui: 'PT Sans', 'Segoe UI', system-ui, sans-serif;
-  --f-head: 'PT Serif', Georgia, 'Times New Roman', serif;
+  /* Шрифты (см. fonts.css): Golos — интерфейс, Manrope — заголовки, PT Serif — книги и чтение */
+  --f-ui: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+  --f-head: 'Manrope', 'Golos Text', 'Segoe UI', system-ui, sans-serif;
   --f-read: 'PT Serif', Georgia, 'Times New Roman', serif;
 
   /* Шкала текста */
@@ -46,8 +48,8 @@
   --t-sm: 0.9375rem;
   --t-md: 1.0625rem;
   --t-lg: 1.25rem;
-  --t-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-  --t-display: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+  --t-xl: clamp(1.625rem, 1.2rem + 1.6vw, 2.375rem);
+  --t-display: clamp(2.5rem, 1.4rem + 4vw, 4.25rem);
 
   /* Отступы: шаг 4px */
   --s-1: 4px;
@@ -59,16 +61,28 @@
   --s-7: 48px;
   --s-8: 72px;
 
-  --radius: 10px;
-  --radius-sm: 6px;
+  /* Острых углов в интерфейсе нет: мелкие элементы — --radius-sm, карточки — --radius, крупные блоки — --radius-lg,
+     кнопки, вкладки и шапка — капсулы (--pill). Прямые углы остаются только у обложек и страниц книги. */
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --pill: 999px;
   --hdr: 64px;
   --measure: 68ch;
 
-  /* Тени нейтральные: подъём показывается глубиной, а не цветным свечением */
-  --shadow-1: 0 1px 2px rgba(27, 29, 33, 0.06);
-  --shadow-2: 0 2px 4px rgba(27, 29, 33, 0.06), 0 12px 28px rgba(27, 29, 33, 0.1);
+  /* Тени тёплые и мягкие: карточка отделяется от бумаги глубиной, рамка ей не нужна */
+  --shade: 24 24 22;
+  --shadow-1: 0 1px 0 rgb(var(--shade) / 3%), 0 14px 34px -22px rgb(var(--shade) / 28%);
+  --shadow-2: 0 1px 0 rgb(var(--shade) / 4%), 0 20px 40px -18px rgb(var(--shade) / 38%);
+  --shadow-cover: 0 2px 3px rgb(var(--shade) / 16%), 0 14px 24px -14px rgb(var(--shade) / 45%);
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(
+    0.32,
+    0.72,
+    0,
+    1
+  ); /* «островок» шапки: быстрый старт, долгое мягкое торможение */
   --dur: 160ms;
   --turn: 500ms; /* поворот книги медленнее интерфейса, как у тома в руке */
 
@@ -76,20 +90,22 @@
 }
 
 :root[data-theme='dark'] {
-  --paper: #17181b;
-  --paper-2: #1e2024;
-  --surface: #25272c;
-  --rule: #363940;
-  --rule-strong: #4d525b;
+  --paper: #161614;
+  --paper-2: #1b1b19;
+  --surface: #20201d;
+  --fill: #2c2c28;
+  --fill-hover: #3a3a35;
+  --rule: #33332e;
+  --rule-strong: #4b4b45;
 
-  --ink: #eceef1;
-  --ink-2: #c7cbd2;
-  --muted: #9ea4ad;
+  --ink: #e6e5de;
+  --ink-2: #c2c1b8;
+  --muted: #a3a299;
 
-  --accent: #f08a96;
-  --accent-fill: #b81c33;
-  --accent-on: #ffffff;
-  --accent-soft: #3d2327;
+  --accent: #e8836f;
+  --accent-fill: #e8836f;
+  --accent-on: #161614;
+  --accent-soft: #3a2420;
   --focus: #7fb0ff;
 
   --cv-0-bg: #3a3122;
@@ -101,8 +117,10 @@
   --cv-x-bg: #302d29;
   --cv-x-ink: #e2ddd5;
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 32px rgba(0, 0, 0, 0.45);
+  --shade: 0 0 0;
+  /* В темноте тень почти не видна: карточку отделяет светлее поверхность, а всплывающее — тонкий контур */
+  --shadow-1: 0 0 0 1px rgb(255 255 255 / 3%);
+  --shadow-2: 0 0 0 1px var(--rule), 0 20px 40px -18px rgb(0 0 0 / 60%);
 
   color-scheme: dark;
 }

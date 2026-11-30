@@ -4,15 +4,14 @@
  * помещается на экране при любом окне и не требует пересчёта в JS при ресайзе.
  */
 .rd-flip {
-  position: absolute;
-  inset: 0;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--s-3);
-  /* снизу — место под плавающую панель листания, чтобы она не закрывала низ страницы */
-  padding: var(--s-5) var(--s-4) 80px;
+  /* панель листания стоит в своей строке под книгой (reader.css), поэтому отступ со всех сторон одинаковый */
+  padding: var(--s-4) var(--s-4) 0;
   background: var(--paper);
   container-type: size;
   overflow: hidden;
@@ -70,9 +69,9 @@
 .flip-right img {
   object-position: 0 50%;
 }
+/* Пустая сторона — форзац: разворот остаётся цельным и не съезжает вбок, когда открыта одна страница */
 .flip-page.blank {
-  background: transparent;
-  box-shadow: none;
+  background: var(--fill);
   cursor: default;
 }
 .flip-page.blank img,
@@ -134,16 +133,6 @@
 }
 .flip-end.on {
   visibility: visible;
-}
-/* Лист пролетает под панелью листания, а не поверх неё */
-.rd-pdf .rd-float {
-  z-index: 2;
-}
-@media (min-width: 900px) {
-  /* В «Книге» миниатюр нет — панель встаёт по центру книги, а не со сдвигом под колонку миниатюр */
-  .rd-pdf:has(.rd-thumbs[hidden]) .rd-float {
-    left: 50%;
-  }
 }
 /* Сканы в тёмной теме чуть приглушены, как обложки в каталоге: белая бумага не слепит */
 :root[data-theme='dark'] .flip-page:not(.blank),

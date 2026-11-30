@@ -39,7 +39,13 @@ function init() {
   syncLangButtons();
   renderNav();
   renderHome();
-  initLayout({ onContacts: scrollToContacts });
+  // Контакты живут на главной: с других экранов сначала переходим туда, а прокрутку сделает роутер.
+  initLayout({
+    onContacts: () => {
+      if (document.getElementById('contacts').hidden) location.hash = '#/contacts';
+      else scrollToContacts();
+    },
+  });
   initBookPage();
   initShelf();
   shelf.onChange(syncShelfCount);

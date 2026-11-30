@@ -113,9 +113,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-2);
-}
-.hero-tags {
   gap: var(--s-1) var(--s-4);
   font-size: var(--t-sm);
 }
@@ -164,32 +161,15 @@
     transform 420ms var(--ease-spring),
     box-shadow 420ms var(--ease-spring);
 }
-.sec-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--s-3);
-}
 .sec-ico {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--cv-bg);
+  display: block;
+  margin-bottom: var(--s-3);
   color: var(--cv-ink);
 }
 .sec-ico svg {
-  width: 22px;
-  height: 22px;
-}
-/* Число книг фонда крупно в углу карточки: сразу видно, где фонд богаче. */
-.sec-num {
-  font: 800 2.5rem/1 var(--f-head);
-  letter-spacing: -0.04em;
-  color: var(--rule-strong);
-  font-variant-numeric: tabular-nums;
-  transition: color 420ms var(--ease-spring);
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.75;
 }
 .sec-item h3 {
   font-size: 1.625rem;
@@ -238,9 +218,6 @@
   .sec-item:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-2);
-  }
-  .sec-item:hover .sec-num {
-    color: var(--accent);
   }
 }
 

@@ -1,5 +1,5 @@
 /**
- * Страница книги: #/book/local/<id>, #/book/ol/<OL…W> и #/book/ia/<id>.
+ * Страница книги: #/book/local/<id>, #/book/ol/<OL…W>, #/book/ia/<id>, #/book/oa/<W…> и #/book/ws/<pageid>.
  * У книги есть свой адрес — ссылкой можно поделиться, «Назад» возвращает в каталог на то же место.
  * Онлайн-книгу по прямой ссылке ищем в реестре (уже показана), на полке (снимок) или запрашиваем.
  */
@@ -11,6 +11,8 @@ import { t, onLangChange } from '../../i18n/index.js';
 import { findLocalBook, localBooks } from '../../services/local-library.js';
 import { findWork, getBookDetails, isAbortError, isValidIaId } from '../../services/open-library/index.js';
 import { getArchiveItem } from '../../services/internet-archive/index.js';
+import { getOpenAlexWork, isValidOpenAlexId } from '../../services/openalex/index.js';
+import { getWikisourceBook, isValidWikisourceId } from '../../services/wikisource/index.js';
 import { searchRemote } from '../../services/remote-search.js';
 import { bookCard, skeletonCards } from '../../ui/book-card.js';
 import { enhanceHScroll, hsButtons } from '../../ui/h-scroll.js';
@@ -41,9 +43,19 @@ function render({ focus = false } = {}) {
 /** uid книги на странице — чтобы при возврате обложка «вернулась» в свою карточку. */
 export const currentBookUid = () => (page.book ? page.book.uid : null);
 
-/** Описание онлайн-книги в поиске не приходит; ответ кэшируется, поэтому для книги по ссылке запрос один. */
+/**
+ * Описание онлайн-книги. У Open Library и Internet Archive оно в поиске не приходит; ответ кэшируется,
+ * поэтому для книги по ссылке запрос один. OpenAlex отдаёт описание сразу в выдаче — повторно
+ * не спрашиваем (общий дневной лимит), у Викитеки вместо описания — фрагмент текста из поиска.
+ */
 async function fetchDetails(b, signal) {
   if (b.source === 'ol') return getBookDetails(b.key, { signal });
+  if (b.source === 'ws') return { description: b.snippet || '' };
+  if (b.source === 'oa') {
+    if (typeof b.description === 'string') return { description: b.description };
+    const work = await getOpenAlexWork(b.id, { signal });
+    return { description: work ? work.description : '' };
+  }
   const item = await getArchiveItem(b.id, { signal });
   return { description: item ? item.description : '' };
 }
@@ -63,8 +75,12 @@ async function loadDetails() {
   if (page.book === b) render();
 }
 
-/** Похожие: у фонда — книги того же раздела, у онлайн-книг — по первой теме в том же источнике. */
+/**
+ * Похожие: у фонда — книги того же раздела, у онлайн-книг — по первой теме в том же источнике.
+ * Для OpenAlex не ищем: каждая страница книги тратила бы общий дневной лимит без ключа.
+ */
 async function similarBooks(b, signal) {
+  if (b.source === 'oa') return [];
   if (b.source === 'local') {
     return localBooks()
       .filter((x) => x.genre === b.genre && x.id !== b.id)
@@ -102,19 +118,29 @@ async function renderSimilar() {
   }
 }
 
-function uidOf(kind, id) {
-  if (kind === 'local') return `local:${id}`;
-  return kind === 'ia' ? `ia:${id}` : `ol:/works/${id}`;
-}
+const uidOf = (kind, id) => (kind === 'ol' ? `ol:/works/${id}` : `${kind}:${id}`);
+
+/** Как проверить идентификатор из адреса и где взять книгу, которой нет ни в реестре, ни на полке. */
+const LOADERS = {
+  ol: { valid: () => true, load: (id, signal) => findWork('/works/' + id, { signal }) },
+  ia: { valid: isValidIaId, load: (id, signal) => getArchiveItem(id, { signal }) },
+  oa: { valid: isValidOpenAlexId, load: (id, signal) => getOpenAlexWork(id, { signal }) },
+  ws: { valid: isValidWikisourceId, load: (id, signal) => getWikisourceBook(id, { signal }) },
+};
 
 async function resolveBook(kind, id) {
   if (kind === 'local') return findLocalBook(id);
-  if (kind === 'ia' && !isValidIaId(id)) return null;
+  const loader = LOADERS[kind];
+  if (!loader || !loader.valid(id)) return null;
   const uid = uidOf(kind, id);
   const known = getBook(uid) || (shelf.items().find((item) => item.uid === uid) || {}).book;
   if (known) return known;
-  const signal = page.controller.signal;
-  return kind === 'ia' ? getArchiveItem(id, { signal }) : findWork('/works/' + id, { signal });
+  try {
+    return await loader.load(id, page.controller.signal);
+  } catch (err) {
+    if (err && err.code === 'notFound') return null; // несуществующая книга — в каталог, как у фонда
+    throw err;
+  }
 }
 
 /** Вызывается роутером. @returns {Promise<boolean>} false — книги нет, роутер уводит в каталог */

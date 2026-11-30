@@ -6,9 +6,12 @@
  *   #/book/local/<id>      страница книги фонда
  *   #/book/ol/<OL…W>       страница книги Open Library
  *   #/book/ia/<id>         страница книги Internet Archive
+ *   #/book/oa/<W…>         страница книги OpenAlex
+ *   #/book/ws/<pageid>     страница текста Викитеки
  *   #/shelf                моя полка
  *   #/read/local/<id>/<n>  читалка: книга фонда, глава (с 0) или страница (с 1)
  *   #/read/ia/<id>         читалка: полная книга Internet Archive
+ *   #/read/ws/<pageid>     читалка: текст Викитеки
  *   #/contacts             главная + прокрутка к контактам
  *
  * Экраны описаны таблицей VIEWS: новый экран — новая строка и контейнер #view-<имя> в index.html.
@@ -19,10 +22,11 @@ import { parseHash } from './core/router.js';
 import { DEFAULT_STATE, normalizeState, stateFromRoute } from './core/url-state.js';
 import { findLocalBook } from './services/local-library.js';
 import { isValidIaId } from './services/open-library/index.js';
+import { isValidWikisourceId } from './services/wikisource/index.js';
 import { showBook, hideBook, currentBookUid } from './views/book/index.js';
 import { nameCover, withViewTransition } from './ui/motion.js';
 import { showCatalog, hideCatalog } from './views/catalog/index.js';
-import { openLocal, openArchive, hideReader } from './views/reader/index.js';
+import { openLocal, openArchive, openWikisource, hideReader } from './views/reader/index.js';
 import { showShelf } from './views/shelf.js';
 import { scrollToContacts } from './views/contacts.js';
 import { setActiveNav, closeMenu } from './views/layout.js';
@@ -73,6 +77,9 @@ function routeReader(parts) {
     }
   } else if (parts[1] === 'ia' && isValidIaId(parts[2]) && openArchive(parts[2], opts)) {
     return;
+  } else if (parts[1] === 'ws' && isValidWikisourceId(parts[2])) {
+    openWikisource(parts[2], opts);
+    return;
   }
   location.replace('#/books'); // неизвестная книга — в каталог, без записи в историю
 }
@@ -114,7 +121,7 @@ export function route() {
     const state = stateFromRoute(parts, params);
     showCatalog(state);
     setActiveNav(state.genre || 'books');
-  } else if (parts[0] === 'book' && ['local', 'ol', 'ia'].includes(parts[1])) {
+  } else if (parts[0] === 'book' && ['local', 'ol', 'ia', 'oa', 'ws'].includes(parts[1])) {
     return routeBook(parts); // промис: переход экрана ждёт, пока страница книги нарисуется
   } else if (parts[0] === 'shelf') {
     showView('shelf');

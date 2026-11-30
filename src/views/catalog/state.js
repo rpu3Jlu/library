@@ -34,7 +34,7 @@ export function freshResults(patch = {}) {
     error: null,
     loadingMore: false,
     moreError: null,
-    remoteUsed: true, // ищем ли в Open Library / Internet Archive
+    remoteUsed: true, // ищем ли в онлайн-источниках
     ...patch,
   };
 }
@@ -43,5 +43,5 @@ export function freshResults(patch = {}) {
 export const searchLocal = (s) =>
   localSearch(s, localBooks(), searchEngine, { titleOf: (b) => L(b.title), locale: getLang() });
 
-/** Подпись онлайн-части выдачи: один источник или оба сразу. */
+/** Подпись онлайн-части выдачи: один источник или все сразу. */
 export const remoteName = (s) => t(s.src ? 'src.' + s.src : 'src.remote');

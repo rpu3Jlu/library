@@ -1,6 +1,6 @@
 /**
  * Читалка: полноэкранный слой поверх каталога. Позиция хранится в адресе
- * (#/read/local/<id>/<n>, #/read/ia/<id>), поэтому ссылку на главу или страницу можно отправить.
+ * (#/read/local/<id>/<n>, #/read/ia/<id>, #/read/ws/<pageid>), поэтому ссылку на главу или страницу можно отправить.
  */
 import { $ } from '../../core/dom.js';
 import { progress } from '../../core/progress.js';
@@ -14,6 +14,7 @@ import { renderText, setFont } from './text.js';
 import { renderPdf, goPage, scrollToPage, setFit, setView, zoomStep, resetPdfView } from './pdf.js';
 import { activeView, stepPage } from './pdf.js';
 import { renderArchive, removeArchiveFrame } from './archive.js';
+import { renderWikisource, startWikisource, retryWikisource, stopWikisource } from './wikisource.js';
 
 const ELEMENT_IDS = [
   'reader', 'rdClose', 'rdSec', 'rdBook', 'fsMinus', 'fsPlus', 'rdPdf', 'rdExternal', 'tocBtn',
@@ -31,19 +32,27 @@ function localHeader(book) {
 
 function render() {
   const mode = reader.mode;
-  el.rdBody.hidden = mode !== 'text';
-  el.rdProgressBar.hidden = mode === 'ia';
-  el.fsMinus.hidden = mode !== 'text';
-  el.fsPlus.hidden = mode !== 'text';
+  const textLayout = mode === 'text' || mode === 'ws'; // Викитека читается в раскладке текстовых книг
+  el.rdBody.hidden = !textLayout;
+  // У страницы Викитеки одна «глава»: без оглавления и полосы прогресса, текст — по центру.
+  el.rdBody.classList.toggle('is-single', mode === 'ws');
+  el.rdToc.hidden = mode === 'ws';
+  el.rdProgressBar.hidden = mode === 'ia' || mode === 'ws';
+  el.fsMinus.hidden = !textLayout;
+  el.fsPlus.hidden = !textLayout;
   el.tocBtn.hidden = mode !== 'text';
   el.rdFrame.hidden = mode !== 'ia';
   el.rdPdfView.hidden = mode !== 'pdf';
   el.viewSwitch.hidden = mode !== 'pdf';
   el.rdExternal.hidden = mode === 'text';
-  el.rdFoot.hidden = mode === 'text';
+  el.rdFoot.hidden = textLayout;
   if (mode !== 'ia') removeArchiveFrame();
   if (mode === 'ia') {
     renderArchive();
+    return;
+  }
+  if (mode === 'ws') {
+    renderWikisource();
     return;
   }
   localHeader(reader.book);
@@ -102,6 +111,18 @@ export function openArchive(iaId, opts) {
   return true;
 }
 
+export function openWikisource(pageid, opts) {
+  const changed = reader.mode !== 'ws' || reader.wsId !== pageid;
+  Object.assign(reader, { mode: 'ws', book: null, iaId: null, wsId: pageid });
+  show(opts);
+  render();
+  startWikisource(pageid);
+  if (changed) {
+    el.rdBody.scrollTop = 0;
+    setFont(reader.fontSize);
+  }
+}
+
 /**
  * Пришли из сайта — возвращаемся по истории (сохраняются прокрутка и фильтры каталога);
  * открыли ссылку напрямую — уходим в каталог без лишней записи в истории.
@@ -119,6 +140,7 @@ export function hideReader() {
   el.rdToc.classList.remove('open');
   removeArchiveFrame();
   resetPdfView();
+  stopWikisource();
   reader.mode = null;
   scrollLock.unlock('reader');
   if (reader.lastFocus && document.contains(reader.lastFocus)) reader.lastFocus.focus();
@@ -163,6 +185,9 @@ function bindControls() {
   });
   el.rdNav.addEventListener('click', (e) => {
     if (e.target.closest('[data-rd="back"]')) close();
+  });
+  el.rdContent.addEventListener('click', (e) => {
+    if (e.target.closest('[data-rd="ws-retry"]')) retryWikisource();
   });
   el.pgPrev.addEventListener('click', () => stepPage(-1));
   el.pgNext.addEventListener('click', () => stepPage(1));

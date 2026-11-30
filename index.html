@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Скрипты, стили и шрифты только свои; запросы — к Open Library и Internet Archive; фрейм — читалка Internet Archive -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://covers.openlibrary.org https://*.archive.org https://archive.org; connect-src https://openlibrary.org https://archive.org; frame-src 'self' https://archive.org; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <!-- Скрипты, стили и шрифты только свои; запросы — к Open Library, Internet Archive, OpenAlex и Викитеке; фрейм — читалка Internet Archive -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://covers.openlibrary.org https://*.archive.org https://archive.org; connect-src https://openlibrary.org https://archive.org https://api.openalex.org https://ru.wikisource.org; frame-src 'self' https://archive.org; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Электронная библиотека СПбГУ</title>
-  <meta name="description" content="Учебники, монографии и журналы по экономике, праву и программированию из фонда института, книги Open Library и Internet Archive. Поиск по тексту страниц на русском, узбекском и английском.">
+  <meta name="description" content="Учебники, монографии и журналы по экономике, праву и программированию из фонда института и открытых онлайн-библиотек: Open Library, Internet Archive, OpenAlex, Викитека. Поиск по тексту страниц на русском, узбекском и английском.">
   <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a4162c'/%3E%3Cpath d='M16 18h13c3 0 3 2 3 4v26c0-2-1-3-3-3H16zM48 18H35c-3 0-3 2-3 4v26c0-2 1-3 3-3h13z' fill='%23fff'/%3E%3C/svg%3E">
@@ -16,10 +16,10 @@
   <link rel="preconnect" href="https://covers.openlibrary.org">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/app.css?v=1a45a19bca">
+  <link rel="stylesheet" href="assets/app.css?v=8a27fd25bf">
   <!-- Собирается из src/ командой npm run build (см. README) -->
   <script src="assets/theme-init.js?v=2b82b6de90"></script>
-  <script src="assets/app.js?v=2eb8e61340" defer></script>
+  <script src="assets/app.js?v=01c7e79247" defer></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Перейти к содержимому</a>
@@ -265,6 +265,8 @@
         <ul>
           <li><a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">Open Library</a></li>
           <li><a href="https://archive.org" target="_blank" rel="noopener noreferrer">Internet Archive</a></li>
+          <li><a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a></li>
+          <li><a href="https://ru.wikisource.org" target="_blank" rel="noopener noreferrer" data-i18n="src.ws">Викитека</a></li>
         </ul>
       </div>
     </div>

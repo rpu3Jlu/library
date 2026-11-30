@@ -1,5 +1,5 @@
 /**
- * Книги фонда, Open Library и Internet Archive устроены по-разному. Эти функции дают единый взгляд на книгу,
+ * Книги фонда и онлайн-источников (Open Library, Internet Archive, OpenAlex, Викитека) устроены по-разному. Эти функции дают единый взгляд на книгу,
  * чтобы карточки, окно и читалка не ветвились по источнику в каждом шаблоне.
  */
 import { GENRES } from '../config/catalog.js';
@@ -7,14 +7,21 @@ import { t, L, getLang } from '../i18n/index.js';
 import { progress } from '../core/progress.js';
 
 export const isPdfBook = (b) => b.source === 'local' && b.format === 'pdf';
-export const bookTitle = (b) => (b.source === 'local' ? L(b.title) : b.title);
+/** У страницы Викитеки к названию книги добавляется часть («Глава 9»): иначе главы одной книги не различить. */
+export function bookTitle(b) {
+  if (b.source === 'local') return L(b.title);
+  return b.source === 'ws' && b.part ? `${b.title}. ${b.part}` : b.title;
+}
 export const bookAuthors = (b) =>
   (b.source === 'local' ? L(b.author) : b.authors.join(', ')) || t('meta.noAuthor');
 export const firstIa = (b) => (b.ia && b.ia[0]) || null;
 
-/** Что можно сделать с книгой: local — читать на сайте, full — читать в Internet Archive и т. д. */
+/**
+ * Что можно сделать с книгой: local — читать на сайте, full — читать в Internet Archive,
+ * ws — читать текст Викитеки на сайте, oa — открыть у издателя (OpenAlex) и т. д.
+ */
 export function accessKind(b) {
-  if (b.source === 'local') return 'local';
+  if (b.source === 'local' || b.source === 'ws' || b.source === 'oa') return b.source;
   if (b.access === 'public' && firstIa(b)) return 'full';
   if (b.access === 'borrowable' || b.access === 'printdisabled') return 'fragment';
   return 'none';
@@ -57,7 +64,9 @@ export const hitPos = (b, n) => (b.format === 'pdf' ? n : n - 1);
  * Адрес страницы книги. Ключ Open Library «/works/OL123W» укорачивается до «OL123W»:
  * так ссылка читается и не содержит лишних слэшей.
  */
+const ID_ROUTES = ['local', 'ia', 'oa', 'ws'];
+
 export function bookHref(b) {
   if (b.source === 'ol') return `#/book/ol/${encodeURIComponent(b.key.replace('/works/', ''))}`;
-  return `#/book/${b.source === 'ia' ? 'ia' : 'local'}/${encodeURIComponent(b.id)}`;
+  return `#/book/${ID_ROUTES.includes(b.source) ? b.source : 'local'}/${encodeURIComponent(b.id)}`;
 }

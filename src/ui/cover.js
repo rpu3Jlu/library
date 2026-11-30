@@ -46,7 +46,8 @@ function pagesOf(b) {
 function coverUrl(b, size) {
   if (b.source === 'ol') return getCoverUrl(b.coverId, size);
   if (b.source === 'ia') return getArchiveCoverUrl(b.id);
-  return b.cover || null;
+  // У OpenAlex и Викитеки обложек нет — рисуется типографская заглушка.
+  return b.source === 'local' ? b.cover || null : null;
 }
 
 /**

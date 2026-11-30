@@ -1,6 +1,6 @@
 /**
  * «Моя полка» — отложенные книги, хранятся в браузере (аккаунтов на сайте нет).
- * У книг Open Library и Internet Archive сохраняется снимок данных: полка должна открываться без сети и без повторных
+ * У онлайн-книг (Open Library, Internet Archive, OpenAlex, Викитека) сохраняется снимок данных: полка должна открываться без сети и без повторных
  * запросов к API. Книги фонда хранятся по uid — их данные всегда есть в бандле.
  */
 import { store } from './storage.js';
@@ -14,6 +14,8 @@ const listeners = new Set();
 const SNAPSHOT_FIELDS = {
   ol: ['source', 'uid', 'key', 'title', 'authors', 'year', 'coverId', 'subjects', 'languages', 'editionCount', 'pages', 'access', 'ia'],
   ia: ['source', 'uid', 'id', 'title', 'authors', 'year', 'subjects', 'languages', 'pages', 'access', 'ia'],
+  oa: ['source', 'uid', 'id', 'title', 'authors', 'year', 'languages', 'topic', 'subjects', 'pdfUrl', 'landingUrl', 'license', 'access'],
+  ws: ['source', 'uid', 'id', 'title', 'part', 'authors', 'year', 'subjects', 'languages', 'snippet', 'access'],
 };
 
 function snapshot(book) {

@@ -173,16 +173,16 @@ describe('API Internet Archive', () => {
   });
 });
 
-const olDoc = (n, ia = []) => ({ uid: `ol:/works/OL${n}W`, key: `/works/OL${n}W`, ia });
-const iaDoc = (id) => ({ uid: 'ia:' + id, id, ia: [id] });
+const olDoc = (n, ia = []) => ({ source: 'ol', uid: `ol:/works/OL${n}W`, key: `/works/OL${n}W`, ia });
+const iaDoc = (id) => ({ source: 'ia', uid: 'ia:' + id, id, ia: [id] });
 const page = (docs, numFound) => ({ docs, numFound, page: 1, limit: 20 });
 
 describe('объединение выдачи', () => {
   it('чередует книги, складывает numFound и убирает сканы, уже показанные Open Library', () => {
-    const res = mergeRemote(
+    const res = mergeRemote([
       page([olDoc(1, ['scan1']), olDoc(2)], 100),
       page([iaDoc('scan1'), iaDoc('a'), iaDoc('b')], 50),
-    );
+    ]);
     expect(res.docs.map((d) => d.uid)).toEqual(['ol:/works/OL1W', 'ia:a', 'ol:/works/OL2W', 'ia:b']);
     expect(res).toMatchObject({ numFound: 150, page: 1, limit: 20 });
   });
@@ -197,6 +197,9 @@ describe('объединение выдачи', () => {
 
   const byHost = (ol, ia) =>
     vi.fn(async (url) => {
+      // OpenAlex в этих тестах отвечает пустой выдачей: проверяется пара Open Library + архив.
+      if (url.includes('openalex.org'))
+        return { ok: true, status: 200, json: async () => ({ meta: { count: 0 }, results: [] }) };
       const body = url.includes('archive.org') ? ia : ol;
       if (body instanceof Error) throw body;
       return { ok: true, status: 200, json: async () => body };
@@ -222,8 +225,11 @@ describe('объединение выдачи', () => {
     const res = await searchRemote({ q: 'law' }, '');
     expect(res.docs.map((d) => d.uid)).toEqual(['ia:x1']);
   });
-  it('все источники: оба упали — ошибка', async () => {
-    vi.stubGlobal('fetch', byHost(new TypeError('down'), new TypeError('down')));
+  it('все источники: упали все — ошибка', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new TypeError('down'))),
+    );
     await expect(searchRemote({ q: 'law2' }, '')).rejects.toBeInstanceOf(ApiError);
   });
 });

@@ -166,6 +166,15 @@
     background: none;
     box-shadow: none;
     border-radius: 0;
+    scrollbar-width: thin;
+  }
+  /* Фильтры длиннее экрана: низ панели тает, пока список не долистан, — видно, что ниже есть ещё. */
+  @supports (animation-timeline: scroll()) {
+    .cat-side {
+      mask-image: linear-gradient(#000 calc(100% - var(--side-fade)), transparent);
+      animation: side-fade linear both;
+      animation-timeline: scroll(self);
+    }
   }
   .sheet-close,
   .sheet-done,
@@ -180,4 +189,21 @@
 #catCrumb {
   display: inline-flex;
   gap: var(--s-2);
+}
+
+@property --side-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes side-fade {
+  from {
+    --side-fade: 48px;
+  }
+  95% {
+    --side-fade: 48px;
+  }
+  to {
+    --side-fade: 0px;
+  }
 }

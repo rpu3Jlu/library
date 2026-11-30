@@ -1,4 +1,5 @@
 /** Главная: поиск, «Продолжить чтение», новые поступления и список разделов. */
+import { oneIssuePerJournal } from '../core/journals.js';
 import { $ } from '../core/dom.js';
 import { escapeHtml as esc } from '../core/html.js';
 import { ICONS } from '../core/icons.js';
@@ -32,7 +33,7 @@ const countLocal = (id) => localBooks().filter((b) => b.genre === id).length;
 // В карточке раздела видны первые темы; остальные — в самом разделе, иначе карточка превращается в облако тегов.
 const VISIBLE_SUBS = 4;
 
-/** Раздел карточкой: иконка в цвете раздела, крупное число книг фонда, описание и первые темы. */
+/** Раздел карточкой: значок в цвете раздела, число книг фонда, описание и первые темы. */
 function sectionHtml(g, i) {
   const desc = has(`genre.${g.id}.desc`) ? `<p>${esc(t(`genre.${g.id}.desc`))}</p>` : '';
   const rest = g.subs.length - VISIBLE_SUBS;
@@ -46,9 +47,7 @@ function sectionHtml(g, i) {
       : '');
   const n = countLocal(g.id);
   return `<li class="sec-item" style="--cv-bg: var(--cv-${i}-bg); --cv-ink: var(--cv-${i}-ink)">
-      <div class="sec-top">
-        <span class="sec-ico" aria-hidden="true">${ICONS[g.icon] || ''}</span><span class="sec-num" aria-hidden="true">${n}</span>
-      </div>
+      <span class="sec-ico" aria-hidden="true">${ICONS[g.icon] || ''}</span>
       <h3><a href="#/genre/${esc(g.id)}">${esc(genreName(g))}</a></h3>
       <span class="sec-count">${esc(t('genres.local', { n }))} · ${esc(t('genres.ol'))}</span>
       ${desc}
@@ -56,11 +55,13 @@ function sectionHtml(g, i) {
     </li>`;
 }
 
-/** Новые поступления — PDF-книги фонда, свежие сверху (по дате добавления, затем по году). */
+/** Новые поступления — PDF-книги фонда, свежие сверху (по дате добавления, затем по году); от журнала — последний номер. */
 function arrivals() {
-  return localBooks()
-    .filter((b) => b.format === 'pdf')
-    .sort((a, b) => (b.added || '').localeCompare(a.added || '') || (b.year || 0) - (a.year || 0));
+  return oneIssuePerJournal(
+    localBooks()
+      .filter((b) => b.format === 'pdf')
+      .sort((a, b) => (b.added || '').localeCompare(a.added || '') || (b.year || 0) - (a.year || 0)),
+  );
 }
 
 function renderContinue() {

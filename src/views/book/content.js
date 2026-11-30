@@ -156,6 +156,10 @@ function crumbsHtml(b) {
  * оглавление, темы и похожие издания (их дорисовывает views/book/index.js после загрузки).
  */
 export function bookPageHtml(b, { hint = '', details = null, onShelf = false } = {}) {
+  const authors = view.bookAuthors(b);
+  // У изданий редакции автор и издатель совпадают — вторая строка повторила бы первую.
+  const same = (a, b2) => a.trim().toLowerCase() === b2.trim().toLowerCase();
+  const publisher = b.publisher && !same(b.publisher, authors) ? b.publisher : '';
   const source =
     b.source === 'ol'
       ? `<p class="bp-source"><a href="${esc(getOpenLibraryUrl(b.key))}" target="_blank" rel="noopener noreferrer">${esc(t('md.source'))}</a></p>`
@@ -165,9 +169,9 @@ export function bookPageHtml(b, { hint = '', details = null, onShelf = false } =
       <div class="bp-grid">
         <div class="bp-cover">${coverHtml(b, { size: 'L', hint })}</div>
         <div class="bp-info">
-          <p class="bp-authors">${esc(view.bookAuthors(b))}</p>
+          <p class="bp-authors">${esc(authors)}</p>
           <h1 class="bp-title" id="bpTitle" tabindex="-1">${esc(view.bookTitle(b))}</h1>
-          ${b.publisher ? `<p class="bp-publisher">${esc(b.publisher)}</p>` : ''}
+          ${publisher ? `<p class="bp-publisher">${esc(publisher)}</p>` : ''}
           <div class="bp-meta">${metaHtml(b)}</div>
           <p class="bp-note">${esc(availabilityText(b))}</p>
           <div class="bp-actions">${actionsHtml(b)}${shelfButton(b, onShelf)}</div>

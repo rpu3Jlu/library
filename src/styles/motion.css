@@ -26,6 +26,36 @@
   height: 100%;
   object-fit: contain;
 }
+/* Смена темы «печатью строк» (кадры задаёт ui/theme-print.js): старая страница стоит на месте,
+   новая пропечатывается поверх неё. Порядок слоёв задан явно — без него старый снимок терялся. */
+.theme-reveal::view-transition-old(root),
+.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-reveal::view-transition-old(root) {
+  z-index: 1;
+}
+.theme-reveal::view-transition-new(root) {
+  z-index: 2;
+}
+/* На время печати вся страница — один снимок, иначе шапка и обложка сменили бы тему отдельно от строк. */
+.theme-reveal *,
+.theme-reveal .hdr,
+.theme-reveal .tabbar {
+  view-transition-name: none !important;
+}
+/* Значок темы поворачивается вслед за печатью: солнце «закатывается», луна «всходит». */
+.theme-reveal .theme-btn svg {
+  animation: theme-icon 620ms var(--ease-spring);
+}
+@keyframes theme-icon {
+  from {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.4);
+  }
+}
+
 /* Шапка и вкладки не участвуют в переходе — они не меняются между экранами. */
 .hdr {
   view-transition-name: header;

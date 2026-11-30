@@ -7,7 +7,9 @@ import { GENRES, LANGUAGES, BOOK_TYPES, SETTINGS } from '../config/catalog.js';
 
 const FIELDS = ['all', 'title', 'author', 'subject'];
 const SORTS = ['', 'new', 'old', 'title'];
-export const SOURCES = ['', 'local', 'ol'];
+export const SOURCES = ['', 'local', 'ol', 'ia', 'oa', 'ws'];
+/** Онлайн-источники: у их книг нет типа издания фонда. */
+export const isRemoteSource = (src) => SOURCES.includes(src) && src !== '' && src !== 'local';
 
 export const DEFAULT_STATE = Object.freeze({
   genre: '',
@@ -53,7 +55,7 @@ export function normalizeState(raw = {}) {
     type: BOOK_TYPES.includes(raw.type) ? raw.type : '',
   };
   if (s.from && s.to && s.from > s.to) [s.from, s.to] = [s.to, s.from];
-  if (s.src === 'ol') s.type = ''; // тип издания есть только у книг фонда
+  if (isRemoteSource(s.src)) s.type = ''; // тип издания есть только у книг фонда
   return s;
 }
 
@@ -62,9 +64,11 @@ export const stateKey = (s) => JSON.stringify(s);
 /** Короткий запрос не отправляем: «пр» находит полкаталога и тратит лимит Open Library. */
 export const activeQuery = (s) => (s.q.length >= SETTINGS.minQueryLength ? s.q : '');
 
-/** Open Library не знает типов изданий фонда, поэтому при фильтре по типу в неё не ходим. */
-export const useOl = (s) => s.src !== 'local' && !s.type;
-export const useLocal = (s) => s.src !== 'ol';
+/** Онлайн-источники не знают типов изданий фонда, поэтому при фильтре по типу в них не ходим. */
+export const useRemote = (s) => s.src !== 'local' && !s.type;
+/** Open Library отдельно: только к ней относятся «только полные книги» и предупреждение про узбекский. */
+export const useOl = (s) => useRemote(s) && (s.src === '' || s.src === 'ol');
+export const useLocal = (s) => s.src === '' || s.src === 'local';
 
 /** Значения по умолчанию в адрес не пишем: ссылки остаются короткими и читаемыми. */
 export function buildHash(partial = {}) {

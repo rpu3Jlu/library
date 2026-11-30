@@ -7,6 +7,7 @@ import { store } from '../core/storage.js';
 import { GENRES } from '../config/catalog.js';
 import { t, getLang, genreName, setLang } from '../i18n/index.js';
 import { withViewTransition } from '../ui/motion.js';
+import { printTheme } from '../ui/theme-print.js';
 
 let currentNav = 'home';
 
@@ -96,7 +97,7 @@ function toggleTheme() {
 export function initLayout({ onContacts }) {
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-action="theme"]')) {
-      withViewTransition(toggleTheme);
+      printTheme(toggleTheme);
       return;
     }
     if (e.target.closest('[data-action="contacts"]')) {

@@ -14,7 +14,10 @@
   scrollbar-width: none;
   padding: 2px 2px var(--s-3);
 }
-.hs-track > * {
+/* Карточки Open Library дорисовываются внутри .ol-slot (display: contents) — они не прямые дети ленты,
+   поэтому правило задано и для них: иначе два десятка книг сжимаются в узкие столбики. */
+.hs-track > *,
+.ol-slot > * {
   scroll-snap-align: start;
   flex-shrink: 0;
 }

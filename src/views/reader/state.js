@@ -1,5 +1,5 @@
 /**
- * Общее состояние читалки для трёх режимов (текст, PDF, Internet Archive).
+ * Общее состояние читалки для четырёх режимов (текст, PDF, Internet Archive, Викитека).
  * Настройки просмотра PDF и размер шрифта переживают перезагрузку: читатель настраивает их один раз.
  */
 import { store } from '../../core/storage.js';
@@ -11,11 +11,12 @@ export const FONT = { min: 15, max: 26, fallback: 19 };
 export const el = {};
 
 export const reader = {
-  mode: null, // 'text' | 'pdf' | 'ia'
+  mode: null, // 'text' | 'pdf' | 'ia' | 'ws'
   book: null,
   chapter: 0,
   page: 1,
   iaId: null,
+  wsId: null,
   returnHash: '#/books',
   fromApp: false,
   lastFocus: null,

@@ -1,14 +1,14 @@
 /**
  * Сетевой слой: таймаут, перевод ошибок fetch в ApiError и объединение одинаковых запросов.
  * Объединение нужно потому, что подсказки и каталог часто просят одно и то же почти одновременно.
+ * У каждого сервиса своя очередь (createRequester): лимит Open Library не должен тормозить Internet Archive.
  */
 import { ApiError, abortError, httpError } from './errors.js';
 import { createQueue } from './queue.js';
 
 const TIMEOUT_MS = 10000;
-const queue = createQueue(1000);
 
-async function performRequest(url, signal) {
+async function performRequest(queue, url, signal) {
   await queue.acquire(signal);
   if (navigator.onLine === false) throw new ApiError('offline');
 
@@ -50,12 +50,10 @@ async function performRequest(url, signal) {
   }
 }
 
-const inflight = new Map(); // url → { promise, controller, users }
-
-function startShared(url) {
+function startShared(queue, inflight, url) {
   const controller = new AbortController();
   const entry = { controller, users: 0, promise: null };
-  entry.promise = performRequest(url, controller.signal).finally(() => {
+  entry.promise = performRequest(queue, url, controller.signal).finally(() => {
     if (inflight.get(url) === entry) inflight.delete(url);
   });
   // Ошибку получат подписчики; здесь только гасим unhandledrejection у общего промиса.
@@ -68,8 +66,8 @@ function startShared(url) {
  * Один сетевой запрос на несколько подписчиков. Запрос отменяется по-настоящему,
  * только когда от него отказались все, кто ждал ответ.
  */
-export function request(url, signal) {
-  const shared = inflight.get(url) || startShared(url);
+function sharedRequest(queue, inflight, url, signal) {
+  const shared = inflight.get(url) || startShared(queue, inflight, url);
   shared.users += 1;
 
   return new Promise((resolve, reject) => {
@@ -102,3 +100,13 @@ export function request(url, signal) {
     );
   });
 }
+
+/** @param minIntervalMs не чаще одного запроса за этот интервал — лимит конкретного сервиса */
+export function createRequester(minIntervalMs) {
+  const queue = createQueue(minIntervalMs);
+  const inflight = new Map(); // url → { promise, controller, users }
+  return (url, signal) => sharedRequest(queue, inflight, url, signal);
+}
+
+/** Open Library просит не чаще 1 запроса в секунду. */
+export const request = createRequester(1000);

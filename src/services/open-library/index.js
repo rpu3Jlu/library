@@ -4,7 +4,7 @@
  */
 import { clampInt } from '../../core/format.js';
 import { ApiError } from './errors.js';
-import { readCache, writeCache } from './cache.js';
+import { cached } from './cache.js';
 import { request } from './http.js';
 import { buildQuery } from './query.js';
 import { normalizeDoc, normalizeWork, isValidWorkKey, isValidIaId } from './normalize.js';
@@ -32,14 +32,8 @@ const SEARCH_FIELDS = [
   'number_of_pages_median',
 ].join(',');
 
-/** Кэшируется уже нормализованный ответ: повторно разбирать сырой JSON незачем. */
-async function cachedRequest(url, signal, transform) {
-  const cached = readCache(url);
-  if (cached !== undefined) return cached;
-  const value = transform(await request(url, signal));
-  writeCache(url, value);
-  return value;
-}
+const cachedRequest = (url, signal, transform) =>
+  cached(url, async () => transform(await request(url, signal)));
 
 /**
  * @param {object} params q, title, author, subject (строка или массив), language (MARC), fullOnly,

@@ -7,7 +7,9 @@ import { ICONS } from '../../core/icons.js';
 import { escapeHtml as esc } from '../../core/html.js';
 import { buildHash } from '../../core/url-state.js';
 import { t, L, genreName, languageName, subjectLabel } from '../../i18n/index.js';
-import { getOpenLibraryUrl } from '../../services/open-library/index.js';
+import { getArchiveLinks, getOpenLibraryUrl } from '../../services/open-library/index.js';
+import { getOpenAlexUrl } from '../../services/openalex/index.js';
+import { wikisourcePageUrl } from '../../services/wikisource/index.js';
 import { searchEngine } from '../../services/search/engine.js';
 import * as view from '../../ui/book-view.js';
 import { actionsHtml } from '../../ui/book-actions.js';
@@ -59,6 +61,15 @@ function metaHtml(b) {
       metaItem(t('md.level'), t('level.' + b.level))
     );
   }
+  if (b.source === 'oa') {
+    return (
+      metaItem(t('md.year'), b.year || t('meta.noYear')) +
+      metaItem(t('md.langs'), langs || '—') +
+      metaItem(t('md.topic'), b.topic) +
+      metaItem(t('md.license'), b.license ? b.license.toUpperCase() : '')
+    );
+  }
+  if (b.source === 'ws') return metaItem(t('md.langs'), langs); // автора и года поиск Викитеки не отдаёт
   return (
     metaItem(t('md.year'), b.year || t('meta.noYear')) +
     metaItem(t('md.langs'), langs || '—') +
@@ -67,7 +78,7 @@ function metaHtml(b) {
   );
 }
 
-/** details: null | 'loading' | { error } | ответ getBookDetails — только для книг Open Library. */
+/** details: null | 'loading' | { error } | { description } — для онлайн-книг описание догружается. */
 function descHtml(b, details) {
   if (b.source === 'local') return `<p>${esc(L(b.description))}</p>`;
   if (details === 'loading') {
@@ -78,6 +89,13 @@ function descHtml(b, details) {
   }
   const html = details && details.description ? descriptionHtml(details.description) : '';
   return html || `<p class="bp-empty">${esc(t('md.noDesc'))}</p>`;
+}
+
+/** У главы Викитеки, открытой прямой ссылкой, фрагмента нет — пустой раздел «Фрагмент текста» не рисуем. */
+function descSectionHtml(b, details) {
+  if (b.source === 'ws' && !b.snippet) return '';
+  const body = `<div class="bp-desc" id="bpDesc">${descHtml(b, details)}</div><button type="button" class="bp-toggle" data-bp="toggle" hidden></button>`;
+  return section(t(b.source === 'ws' ? 'md.excerpt' : 'md.desc'), body);
 }
 
 const section = (title, body) => `<div class="bp-section"><h3>${esc(title)}</h3>${body}</div>`;
@@ -135,12 +153,30 @@ function tocHtml(b) {
 /** Одна честная фраза о том, что доступно: целиком, фрагмент или только сведения. */
 function availabilityText(b) {
   if (view.isPdfBook(b)) return t('note.localPdf', { n: b.pageCount });
+  if (b.source === 'ia') return t('note.ia');
+  if (b.source === 'oa') return t(b.pdfUrl ? 'note.oaPdf' : 'note.oa');
   return t('note.' + view.accessKind(b));
 }
 
 function shelfButton(b, onShelf) {
   const label = t(onShelf ? 'shelf.remove' : 'shelf.add');
   return `<button type="button" class="btn btn-outline" data-bp="shelf" aria-pressed="${onShelf}">${ICONS.bookmark}<span>${esc(label)}</span></button>`;
+}
+
+const SOURCE_LINKS = {
+  ol: (b) => getOpenLibraryUrl(b.key),
+  ia: (b) => (getArchiveLinks(b.id) || {}).details,
+  oa: (b) => getOpenAlexUrl(b.id),
+  ws: (b) => wikisourcePageUrl(b.id),
+};
+const SOURCE_LABELS = { ol: 'md.source', ia: 'md.sourceIa', oa: 'md.sourceOa', ws: 'md.sourceWs' };
+
+/** Ссылка «Источник данных» — туда, откуда взяты сведения о книге. */
+function sourceHtml(b) {
+  const href = SOURCE_LINKS[b.source] ? SOURCE_LINKS[b.source](b) : null;
+  if (!href) return '';
+  const label = t(SOURCE_LABELS[b.source]);
+  return `<p class="bp-source"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></p>`;
 }
 
 function crumbsHtml(b) {
@@ -160,23 +196,22 @@ export function bookPageHtml(b, { hint = '', details = null, onShelf = false } =
   // У изданий редакции автор и издатель совпадают — вторая строка повторила бы первую.
   const same = (a, b2) => a.trim().toLowerCase() === b2.trim().toLowerCase();
   const publisher = b.publisher && !same(b.publisher, authors) ? b.publisher : '';
-  const source =
-    b.source === 'ol'
-      ? `<p class="bp-source"><a href="${esc(getOpenLibraryUrl(b.key))}" target="_blank" rel="noopener noreferrer">${esc(t('md.source'))}</a></p>`
-      : '';
+  // У главы Викитеки вторая строка — сама глава: название книги уже в заголовке.
+  const subtitle = b.source === 'ws' ? b.part : publisher;
+  const source = sourceHtml(b);
   return `<div class="container bp">
       ${crumbsHtml(b)}
       <div class="bp-grid">
         <div class="bp-cover">${coverHtml(b, { size: 'L', hint })}</div>
         <div class="bp-info">
           <p class="bp-authors">${esc(authors)}</p>
-          <h1 class="bp-title" id="bpTitle" tabindex="-1">${esc(view.bookTitle(b))}</h1>
-          ${publisher ? `<p class="bp-publisher">${esc(publisher)}</p>` : ''}
+          <h1 class="bp-title" id="bpTitle" tabindex="-1">${esc(b.source === 'ws' ? b.title : view.bookTitle(b))}</h1>
+          ${subtitle ? `<p class="bp-publisher">${esc(subtitle)}</p>` : ''}
           <div class="bp-meta">${metaHtml(b)}</div>
           <p class="bp-note">${esc(availabilityText(b))}</p>
           <div class="bp-actions">${actionsHtml(b)}${shelfButton(b, onShelf)}</div>
           ${hitsHtml(b)}
-          ${section(t('md.desc'), `<div class="bp-desc" id="bpDesc">${descHtml(b, details)}</div><button type="button" class="bp-toggle" data-bp="toggle" hidden></button>`)}
+          ${descSectionHtml(b, details)}
           ${pagesHtml(b)}
           ${tocHtml(b)}
           ${subjectsHtml(b)}

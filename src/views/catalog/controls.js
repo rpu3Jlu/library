@@ -4,7 +4,7 @@
  */
 import { GENRES, LANGUAGES, BOOK_TYPES } from '../../config/catalog.js';
 import { escapeHtml as esc } from '../../core/html.js';
-import { DEFAULT_STATE, SOURCES, useOl } from '../../core/url-state.js';
+import { DEFAULT_STATE, SOURCES, isRemoteSource, useOl } from '../../core/url-state.js';
 import { t, has, getLang, genreName, subjectLabel } from '../../i18n/index.js';
 import { localBooks } from '../../services/local-library.js';
 import { el, catalog } from './state.js';
@@ -77,11 +77,11 @@ export function syncControls() {
   check(el.fSrc, s.src);
   check(el.fType, s.type);
   check(el.fLang, s.lang);
-  el.fType.disabled = s.src === 'ol'; // тип издания есть только у книг фонда
+  el.fType.disabled = isRemoteSource(s.src); // тип издания есть только у книг фонда
   el.fField.value = s.field;
   el.fSort.value = s.sort;
   el.fFull.checked = s.full;
-  el.fFull.disabled = !useOl(s); // «только полные» касается только Open Library
+  el.fFull.disabled = !useOl(s); // «только полные» касается только Open Library: в остальных источниках всё открыто
   el.fFull.closest('.switch').classList.toggle('is-disabled', !useOl(s));
   // Поле, в котором сейчас печатают, не перезаписываем — иначе ввод года сбивается на середине.
   if (document.activeElement !== el.fFrom) el.fFrom.value = s.from || '';

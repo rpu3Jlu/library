@@ -23,14 +23,13 @@ export const reader = {
   pageObserver: null,
   scrollingTo: false,
   scrollTimer: null,
-  view: store.get('eb-pdf-view', 'pages'),
+  view: store.get('eb-pdf-view', null), // null — читатель ещё не выбирал, режим подберётся по экрану
   zoom: store.get('eb-pdf-zoom', DEFAULT_ZOOM),
   fit: store.get('eb-pdf-fit', true),
   fontSize: store.get('eb-fs', FONT.fallback),
 };
 
 // В хранилище могло остаться что угодно (старая версия сайта, ручная правка) — проверяем.
-if (!['pages', 'book', 'pdf'].includes(reader.view)) reader.view = 'pages';
 if (!Number.isInteger(reader.zoom) || reader.zoom < 0 || reader.zoom >= ZOOMS.length)
   reader.zoom = DEFAULT_ZOOM;
 if (typeof reader.fit !== 'boolean') reader.fit = true;

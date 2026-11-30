@@ -20,6 +20,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 400 var(--t-md) / 1.55 var(--f-ui);
+  -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
 img {
@@ -47,9 +48,10 @@ h2,
 h3,
 h4 {
   font-family: var(--f-head);
-  font-weight: 700;
+  font-weight: 800;
   font-style: normal;
   line-height: 1.15;
+  letter-spacing: -0.025em;
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -67,6 +69,11 @@ mark {
   color: inherit;
   padding: 0 2px;
   border-radius: 2px;
+}
+/* Обёртка статичной иконки (<i data-icon>) не участвует в раскладке: иначе svg садится на строку текста
+   и съезжает с центра круглой подложки. */
+i[data-icon] {
+  display: contents;
 }
 svg {
   flex-shrink: 0;
@@ -110,16 +117,12 @@ svg {
   background: var(--ink);
   color: var(--paper);
 }
+/* Страница шире прежних 1200px: на 1440 по бокам не остаётся пустых полей, полка книг не режется. */
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 0 var(--s-4);
-}
-@media (min-width: 640px) {
-  .container {
-    padding: 0 var(--s-5);
-  }
+  padding: 0 clamp(16px, 3.4vw, 48px);
 }
 
 /* ---------- Кнопки ---------- */
@@ -130,9 +133,9 @@ svg {
   gap: var(--s-2);
   min-height: 44px;
   padding: 0 var(--s-5);
-  border-radius: var(--radius-sm);
+  border-radius: var(--pill);
   border: 1px solid transparent;
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--t-sm);
   white-space: nowrap;
   transition:
@@ -143,30 +146,24 @@ svg {
   min-height: 36px;
   padding: 0 var(--s-3);
 }
+/* Главное действие — тёмная кнопка (как «Найти»): красный остаётся знаком библиотеки и цветом ссылок. */
 .btn-red {
-  background: var(--accent-fill);
-  color: var(--accent-on);
+  background: var(--ink);
+  color: var(--paper);
 }
 .btn-red:hover {
-  background: color-mix(in srgb, var(--accent-fill) 86%, #000);
+  background: color-mix(in srgb, var(--ink) 84%, var(--paper));
 }
-.btn-outline {
-  border-color: var(--rule-strong);
-  color: var(--ink);
-  background: var(--surface);
-}
-.btn-outline:hover {
-  border-color: var(--ink-2);
-}
+.btn-outline,
 .btn-soft,
 .btn-ghost {
   color: var(--ink);
-  background: transparent;
-  border-color: var(--rule);
+  background: var(--fill);
 }
+.btn-outline:hover,
 .btn-soft:hover,
 .btn-ghost:hover {
-  background: var(--paper-2);
+  background: var(--fill-hover);
 }
 .btn:disabled {
   opacity: 0.55;
@@ -177,21 +174,21 @@ svg {
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--pill);
   color: var(--ink-2);
   transition: background-color var(--dur) var(--ease-out);
 }
 .icon-btn:hover {
-  background: var(--paper-2);
+  background: var(--fill);
   color: var(--ink);
 }
 .icon-btn.sm {
   width: 36px;
   height: 36px;
-  border: 1px solid var(--rule);
+  background: var(--fill);
 }
 .txt-btn {
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--t-sm);
 }
 .link-btn {
@@ -204,12 +201,11 @@ svg {
   align-items: center;
   gap: var(--s-1);
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 .link-more:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--ink);
 }
 
 /* ---------- Значки, чипы, метки ---------- */
@@ -218,13 +214,12 @@ svg {
   align-items: center;
   gap: var(--s-1);
   padding: 2px var(--s-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--pill);
   font-size: var(--t-xs);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.5;
-  border: 1px solid var(--rule);
   color: var(--ink-2);
-  background: var(--surface);
+  background: var(--fill);
   white-space: nowrap;
 }
 .badge svg {
@@ -233,7 +228,7 @@ svg {
 }
 .b-local {
   color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent-soft);
 }
 .b-fragment,
 .b-none {
@@ -246,21 +241,19 @@ svg {
   gap: var(--s-2);
   min-height: 36px;
   padding: 0 var(--s-3);
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--surface);
+  border-radius: var(--pill);
+  background: var(--fill);
   color: var(--ink-2);
   font-size: var(--t-sm);
   white-space: nowrap;
 }
 .tag:hover,
 .chip:hover {
-  border-color: var(--ink-2);
+  background: var(--fill-hover);
   color: var(--ink);
 }
 .chip[aria-pressed='true'] {
   background: var(--ink);
-  border-color: var(--ink);
   color: var(--paper);
 }
 .chip-n {
@@ -272,7 +265,7 @@ svg {
 
 /* ---------- Заголовки секций ---------- */
 .section {
-  padding: var(--s-7) 0;
+  padding: var(--s-8) 0 0;
 }
 .sec-head {
   display: flex;
@@ -284,6 +277,7 @@ svg {
 }
 .sec-head h2 {
   font-size: var(--t-xl);
+  text-wrap: balance;
 }
 .sec-head p {
   margin-top: var(--s-2);

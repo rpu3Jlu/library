@@ -58,7 +58,8 @@ function show({ returnHash, fromApp } = {}) {
   reader.fromApp = Boolean(fromApp);
   el.reader.hidden = false;
   scrollLock.lock('reader');
-  el.rdClose.focus();
+  // Фокус в диалог нужен клавиатуре и скринридеру, но кольцо на «назад» после клика мышью выглядит как сбой.
+  el.rdClose.focus({ focusVisible: false });
 }
 
 function openText(book, pos, opts) {

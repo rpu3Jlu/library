@@ -195,10 +195,15 @@ html:has(.reader:not([hidden])) {
   gap: var(--s-3);
 }
 @media (min-width: 1000px) {
+  /* Фон и линия колонки содержания нарисованы на самой ленте: колонка тянется на всю высоту окна,
+     даже когда в оглавлении три пункта, а не обрывается коробкой под последним. */
   .rd-body {
     grid-template-columns: 300px minmax(0, 1fr);
+    background: linear-gradient(to right, var(--paper-2) 299px, var(--rule) 299px 300px, transparent 300px);
   }
   .rd-toc {
+    border-right: 0;
+    background: none;
     display: block;
     position: sticky;
     top: 0;

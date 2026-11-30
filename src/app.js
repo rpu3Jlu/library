@@ -13,7 +13,7 @@
  * Экраны описаны таблицей VIEWS: новый экран — новая строка и контейнер #view-<имя> в index.html.
  * Читалка — не экран, а слой поверх текущего экрана.
  */
-import { $$ } from './core/dom.js';
+import { $, $$ } from './core/dom.js';
 import { parseHash } from './core/router.js';
 import { DEFAULT_STATE, normalizeState, stateFromRoute } from './core/url-state.js';
 import { findLocalBook } from './services/local-library.js';
@@ -45,6 +45,8 @@ function showView(name) {
   $$('main > .view').forEach((node) => {
     node.hidden = node.id !== `view-${name}`;
   });
+  // Адреса и телефоны — на главной; на остальных страницах до них ведёт пункт меню «Контакты».
+  $('#contacts').hidden = name !== 'home';
   // Со страницы книги обратно в список: обложка «возвращается» в свою карточку, если она на экране.
   if (leavingBook) {
     const card = document.querySelector(
@@ -124,9 +126,13 @@ export function route() {
 }
 
 export function startRouter() {
-  window.addEventListener('hashchange', () => {
+  window.addEventListener('hashchange', (e) => {
     hashChangedInApp = true;
-    withViewTransition(route);
+    // Читалка — слой поверх страницы, а не новый экран. В плавном переходе шапка и обложка книги
+    // рисуются отдельными слоями над всем и мелькают поверх открывающейся читалки.
+    const reader = (url) => new URL(url).hash.startsWith('#/read/');
+    if (reader(e.oldURL) || reader(e.newURL)) route();
+    else withViewTransition(route);
   });
   route();
 }

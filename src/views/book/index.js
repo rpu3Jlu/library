@@ -75,7 +75,7 @@ async function renderSimilar() {
   const paint = (books) => {
     host.hidden = !books.length;
     host.innerHTML = `<h2 id="bpSimilarTitle">${esc(t('book.similar'))}</h2>
-      <div class="hs">${hsButtons('prev')}<div class="hs-track">${books.map((x) => bookCard(x)).join('')}</div>${hsButtons('next')}</div>`;
+      <div class="hs hs-grid">${hsButtons('prev')}<div class="hs-track">${books.map((x) => bookCard(x)).join('')}</div>${hsButtons('next')}</div>`;
     enhanceHScroll($('.hs', host));
   };
   if (similarFor === b.uid) {

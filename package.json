@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "check:bundle": "node tools/build.mjs && git diff --exit-code -- assets"
+    "check:bundle": "node tools/build.mjs && git diff --exit-code -- assets index.html"
   },
   "engines": {
     "node": ">=20"

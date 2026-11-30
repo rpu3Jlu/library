@@ -9,8 +9,35 @@
  *   node tools/build.mjs --watch   пересобирать при изменениях
  */
 import * as esbuild from 'esbuild';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const watch = process.argv.includes('--watch');
+
+/**
+ * Ссылки на бандл в index.html получают ?v=<хэш содержимого>. Без этого кэш (браузера или Cloudflare)
+ * отдаёт старый app.css к новому index.html: свежая разметка со старыми стилями разваливается.
+ */
+function stampAssets() {
+  const html = readFileSync('index.html', 'utf8');
+  const stamped = html.replace(
+    /(assets\/(?:app\.css|app\.js|theme-init\.js))(\?v=[0-9a-f]+)?/g,
+    (_, file) => {
+      const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+      return `${file}?v=${hash}`;
+    },
+  );
+  if (stamped !== html) writeFileSync('index.html', stamped);
+}
+
+const stampPlugin = {
+  name: 'stamp-assets',
+  setup(build) {
+    build.onEnd((result) => {
+      if (!result.errors.length) stampAssets();
+    });
+  },
+};
 
 const shared = {
   bundle: true,
@@ -19,6 +46,7 @@ const shared = {
   charset: 'utf8', // кириллица как есть, без экранирования \uXXXX: бандл в разы меньше
   logLevel: 'info',
   target: ['es2020'], // браузеры последних ~4 лет: optional chaining и ?? без полифилов
+  plugins: [stampPlugin],
 };
 
 const builds = [
